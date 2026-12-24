@@ -11,6 +11,10 @@
         "batchYear": { "type": "string", "description": "Graduation year string." },
         "degree": { "type": "string", "description": "Degree and batch subtitle." },
         "headline": { "type": "string", "description": "Short career tagline." },
+        "accountRole": { "type": "string", "enum": ["STUDENT", "MENTOR"], "description": "Account role controlling navigation tabs and permissions." },
+        "mentorRoleTitle": { "type": "string", "description": "Role or job title for mentor accounts." },
+        "mentorOrganization": { "type": "string", "description": "Company or institute for mentor accounts." },
+        "mentorTopics": { "type": "array", "description": "Expertise topics for mentor accounts." },
         "level": { "type": "integer", "description": "Builder level." },
         "levelTitle": { "type": "string", "description": "Level title label." },
         "streakDays": { "type": "integer", "description": "Current contribution streak in days." },
@@ -177,6 +181,26 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["userId", "projectId", "projectTitle", "applicantName", "applicantDegree", "applicantAvatarKey", "requestedRole", "matchedSkills", "verified", "status", "createdAt", "updatedAt"]
+    },
+    "MentorReviewRequest": {
+      "title": "MentorReviewRequest",
+      "description": "Student mentorship or project architecture review request for mentor accounts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentDegree": { "type": "string" },
+        "studentAvatarKey": { "type": "string" },
+        "projectTitle": { "type": "string" },
+        "category": { "type": "string", "enum": ["Hackathon", "Academic", "Open Source"] },
+        "requestNote": { "type": "string" },
+        "focusAreas": { "type": "array" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "COMPLETED", "DECLINED"] },
+        "mentorFeedback": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "studentDegree", "studentAvatarKey", "projectTitle", "category", "focusAreas", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -219,6 +243,10 @@
     "/users/{userId}/join_requests/{requestId}": {
       "schema": { "$ref": "#/entities/TeamJoinRequest" },
       "description": "Incoming team joining requests to review on the Explore page."
+    },
+    "/users/{userId}/mentor_review_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/MentorReviewRequest" },
+      "description": "Incoming student review and mentorship requests for mentor accounts."
     }
   }
 }

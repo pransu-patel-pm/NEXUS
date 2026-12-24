@@ -5,6 +5,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,16 +13,20 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Diversity3
 import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.FolderSpecial
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material.icons.outlined.Workspaces
 import androidx.compose.material.icons.rounded.Diversity3
 import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.FolderSpecial
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.RateReview
 import androidx.compose.material.icons.rounded.Workspaces
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -42,6 +47,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -59,12 +65,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.auth.authStateFlow
+import com.example.data.model.AccountRole
 import com.example.data.model.WorkspaceProject
 import com.example.data.preferences.ThemeMode
 import com.example.data.preferences.UserPreferencesRepository
 import com.example.data.repository.NexusRepository
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.ExploreScreen
+import com.example.ui.screens.MentorExploreScreen
+import com.example.ui.screens.MentorPortfolioScreen
+import com.example.ui.screens.MentorProfileScreen
+import com.example.ui.screens.MentorReviewRequestsScreen
 import com.example.ui.screens.MentorsScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.RateTeammatesSheet
@@ -81,6 +92,10 @@ private object NexusRoute {
     const val WORKSPACE = "workspace"
     const val MENTORS = "mentors"
     const val PROFILE = "profile"
+    const val MENTOR_EXPLORE = "mentor_explore"
+    const val MENTOR_REVIEWS = "mentor_reviews"
+    const val MENTOR_PORTFOLIO = "mentor_portfolio"
+    const val MENTOR_PROFILE = "mentor_profile"
     const val TEAM_CHAT_PATTERN = "team_chat/{workspaceId}/{workspaceTitle}"
 
     fun teamChat(workspaceId: String, title: String): String =
@@ -90,11 +105,12 @@ private object NexusRoute {
 private data class TopLevelTab(
     val route: String,
     val label: String,
+    val railLabel: String = label,
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector
 )
 
-private val TOP_LEVEL_TABS = listOf(
+private val STUDENT_TABS = listOf(
     TopLevelTab(
         route = NexusRoute.EXPLORE,
         label = "Explore",
@@ -115,6 +131,34 @@ private val TOP_LEVEL_TABS = listOf(
     ),
     TopLevelTab(
         route = NexusRoute.PROFILE,
+        label = "Profile",
+        selectedIcon = Icons.Rounded.Person,
+        unselectedIcon = Icons.Outlined.Person
+    )
+)
+
+private val MENTOR_TABS = listOf(
+    TopLevelTab(
+        route = NexusRoute.MENTOR_EXPLORE,
+        label = "Explore",
+        selectedIcon = Icons.Rounded.Explore,
+        unselectedIcon = Icons.Outlined.Explore
+    ),
+    TopLevelTab(
+        route = NexusRoute.MENTOR_REVIEWS,
+        label = "Reviews",
+        railLabel = "Review Requests",
+        selectedIcon = Icons.Rounded.RateReview,
+        unselectedIcon = Icons.Outlined.RateReview
+    ),
+    TopLevelTab(
+        route = NexusRoute.MENTOR_PORTFOLIO,
+        label = "Portfolio",
+        selectedIcon = Icons.Rounded.FolderSpecial,
+        unselectedIcon = Icons.Outlined.FolderSpecial
+    ),
+    TopLevelTab(
+        route = NexusRoute.MENTOR_PROFILE,
         label = "Profile",
         selectedIcon = Icons.Rounded.Person,
         unselectedIcon = Icons.Outlined.Person
@@ -182,6 +226,7 @@ private fun AuthenticatedNexusApp(
     val ratingsState by viewModel.ratingsState.collectAsStateWithLifecycle()
     val mentorsState by viewModel.mentorsState.collectAsStateWithLifecycle()
     val joinRequestsState by viewModel.joinRequestsState.collectAsStateWithLifecycle()
+    val mentorReviewRequestsState by viewModel.mentorReviewRequestsState.collectAsStateWithLifecycle()
     val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -191,196 +236,250 @@ private fun AuthenticatedNexusApp(
         }
     }
 
-    var workspaceForWrapUp by remember { mutableStateOf<WorkspaceProject?>(null) }
-
-    val navController = rememberNavController()
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route ?: NexusRoute.EXPLORE
-    val isChatRoute = currentRoute.startsWith("team_chat/")
-
-    val ext = NexusTheme.extendedColors
-
-    fun navigateToTopTab(route: String) {
-        navController.navigate(route) {
-            popUpTo(navController.graph.findStartDestination().id) {
-                saveState = true
-            }
-            launchSingleTop = true
-            restoreState = true
+    if (profileState is UiState.Loading) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
         }
+        return
     }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val useRail = maxWidth >= 600.dp
+    val accountRole = AccountRole.fromRaw((profileState as? UiState.Success)?.data?.accountRole)
+    val tabs = if (accountRole == AccountRole.MENTOR) MENTOR_TABS else STUDENT_TABS
+    val startRoute = if (accountRole == AccountRole.MENTOR) NexusRoute.MENTOR_EXPLORE else NexusRoute.EXPLORE
 
-        Row(modifier = Modifier.fillMaxSize()) {
-            if (useRail && !isChatRoute) {
-                NavigationRail(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .safeDrawingPadding()
-                ) {
-                    TOP_LEVEL_TABS.forEach { tab ->
-                        val selected = currentRoute == tab.route
-                        NavigationRailItem(
-                            selected = selected,
-                            onClick = { navigateToTopTab(tab.route) },
-                            icon = {
-                                Icon(
-                                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                    contentDescription = tab.label
-                                )
-                            },
-                            label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
-                            colors = NavigationRailItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                unselectedIconColor = ext.textSecondary,
-                                unselectedTextColor = ext.textSecondary
-                            ),
-                            modifier = Modifier.testTag("nav_rail_${tab.route}")
-                        )
-                    }
+    var workspaceForWrapUp by remember { mutableStateOf<WorkspaceProject?>(null) }
+    val ext = NexusTheme.extendedColors
+
+    key(accountRole) {
+        val navController = rememberNavController()
+        val backStackEntry by navController.currentBackStackEntryAsState()
+        val currentRoute = backStackEntry?.destination?.route ?: startRoute
+        val isChatRoute = currentRoute.startsWith("team_chat/")
+
+        fun navigateToTopTab(route: String) {
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
                 }
+                launchSingleTop = true
+                restoreState = true
             }
+        }
 
-            Scaffold(
-                modifier = Modifier.weight(1f),
-                containerColor = MaterialTheme.colorScheme.background,
-                contentWindowInsets = if (isChatRoute) {
-                    WindowInsets(0, 0, 0, 0)
-                } else {
-                    ScaffoldDefaults.contentWindowInsets
-                },
-                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-                bottomBar = {
-                    if (!useRail && !isChatRoute) {
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 0.dp
-                        ) {
-                            TOP_LEVEL_TABS.forEach { tab ->
-                                val selected = currentRoute == tab.route
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = { navigateToTopTab(tab.route) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                            contentDescription = tab.label
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            text = tab.label,
-                                            style = MaterialTheme.typography.labelSmall
-                                        )
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        unselectedIconColor = ext.textSecondary,
-                                        unselectedTextColor = ext.textSecondary
-                                    ),
-                                    modifier = Modifier.testTag("nav_bar_${tab.route}")
-                                )
-                            }
+        BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+            val useRail = maxWidth >= 600.dp
+
+            Row(modifier = Modifier.fillMaxSize()) {
+                if (useRail && !isChatRoute) {
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .safeDrawingPadding()
+                    ) {
+                        tabs.forEach { tab ->
+                            val selected = currentRoute == tab.route
+                            NavigationRailItem(
+                                selected = selected,
+                                onClick = { navigateToTopTab(tab.route) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = tab.railLabel
+                                    )
+                                },
+                                label = { Text(tab.railLabel, style = MaterialTheme.typography.labelSmall) },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = ext.textSecondary,
+                                    unselectedTextColor = ext.textSecondary
+                                ),
+                                modifier = Modifier.testTag("nav_rail_${tab.route}")
+                            )
                         }
                     }
                 }
-            ) { innerPadding ->
-                NavHost(
-                    navController = navController,
-                    startDestination = NexusRoute.EXPLORE,
-                    enterTransition = { fadeIn() },
-                    exitTransition = { fadeOut() },
-                    popEnterTransition = { EnterTransition.None + fadeIn() },
-                    popExitTransition = { ExitTransition.None + fadeOut() },
-                    modifier = if (isChatRoute) Modifier.fillMaxSize() else Modifier.padding(innerPadding)
-                ) {
-                    composable(NexusRoute.EXPLORE) {
-                        ExploreScreen(
-                            projectsState = exploreProjectsState,
-                            joinRequestsState = joinRequestsState,
-                            isBusy = isBusy,
-                            onRequestJoin = viewModel::requestToJoinProject,
-                            onWithdrawOutgoingJoin = viewModel::withdrawOutgoingJoinRequest,
-                            onReviewJoinRequest = viewModel::reviewJoinRequest,
-                            onCreateProject = viewModel::createExploreProject
-                        )
+
+                Scaffold(
+                    modifier = Modifier.weight(1f),
+                    containerColor = MaterialTheme.colorScheme.background,
+                    contentWindowInsets = if (isChatRoute) {
+                        WindowInsets(0, 0, 0, 0)
+                    } else {
+                        ScaffoldDefaults.contentWindowInsets
+                    },
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                    bottomBar = {
+                        if (!useRail && !isChatRoute) {
+                            NavigationBar(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                tonalElevation = 0.dp
+                            ) {
+                                tabs.forEach { tab ->
+                                    val selected = currentRoute == tab.route
+                                    NavigationBarItem(
+                                        selected = selected,
+                                        onClick = { navigateToTopTab(tab.route) },
+                                        icon = {
+                                            Icon(
+                                                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                                contentDescription = tab.railLabel
+                                            )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = tab.label,
+                                                style = MaterialTheme.typography.labelSmall
+                                            )
+                                        },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                            unselectedIconColor = ext.textSecondary,
+                                            unselectedTextColor = ext.textSecondary
+                                        ),
+                                        modifier = Modifier.testTag("nav_bar_${tab.route}")
+                                    )
+                                }
+                            }
+                        }
                     }
+                ) { innerPadding ->
+                    NavHost(
+                        navController = navController,
+                        startDestination = startRoute,
+                        enterTransition = { fadeIn() },
+                        exitTransition = { fadeOut() },
+                        popEnterTransition = { EnterTransition.None + fadeIn() },
+                        popExitTransition = { ExitTransition.None + fadeOut() },
+                        modifier = if (isChatRoute) Modifier.fillMaxSize() else Modifier.padding(innerPadding)
+                    ) {
+                        composable(NexusRoute.EXPLORE) {
+                            ExploreScreen(
+                                projectsState = exploreProjectsState,
+                                joinRequestsState = joinRequestsState,
+                                isBusy = isBusy,
+                                onRequestJoin = viewModel::requestToJoinProject,
+                                onWithdrawOutgoingJoin = viewModel::withdrawOutgoingJoinRequest,
+                                onReviewJoinRequest = viewModel::reviewJoinRequest,
+                                onCreateProject = viewModel::createExploreProject
+                            )
+                        }
 
-                    composable(NexusRoute.WORKSPACE) {
-                        WorkspaceScreen(
-                            workspacesState = workspacesState,
-                            tasksState = tasksState,
-                            isBusy = isBusy,
-                            onOpenChat = { workspaceId, title ->
-                                navController.navigate(NexusRoute.teamChat(workspaceId, title))
-                            },
-                            onOpenWrapUp = { workspace ->
-                                workspaceForWrapUp = workspace
-                            },
-                            onToggleTaskDone = viewModel::toggleTaskDone,
-                            onMoveTaskStatus = viewModel::moveTaskStatus,
-                            onDeleteTask = viewModel::deleteTask,
-                            onCreateTask = viewModel::createTask
-                        )
-                    }
+                        composable(NexusRoute.WORKSPACE) {
+                            WorkspaceScreen(
+                                workspacesState = workspacesState,
+                                tasksState = tasksState,
+                                isBusy = isBusy,
+                                onOpenChat = { workspaceId, title ->
+                                    navController.navigate(NexusRoute.teamChat(workspaceId, title))
+                                },
+                                onOpenWrapUp = { workspace ->
+                                    workspaceForWrapUp = workspace
+                                },
+                                onToggleTaskDone = viewModel::toggleTaskDone,
+                                onMoveTaskStatus = viewModel::moveTaskStatus,
+                                onDeleteTask = viewModel::deleteTask,
+                                onCreateTask = viewModel::createTask
+                            )
+                        }
 
-                    composable(NexusRoute.MENTORS) {
-                        val activeWorkspaceTitle = (workspacesState as? UiState.Success)?.data
-                            ?.firstOrNull()?.title ?: "KrishiMitra AI"
-                        MentorsScreen(
-                            mentorsState = mentorsState,
-                            activeWorkspaceTitle = activeWorkspaceTitle,
-                            isBusy = isBusy,
-                            onRequestMentorship = viewModel::requestMentorship,
-                            onWithdrawRequest = viewModel::withdrawMentorshipRequest
-                        )
-                    }
+                        composable(NexusRoute.MENTORS) {
+                            val activeWorkspaceTitle = (workspacesState as? UiState.Success)?.data
+                                ?.firstOrNull()?.title ?: "KrishiMitra AI"
+                            MentorsScreen(
+                                mentorsState = mentorsState,
+                                activeWorkspaceTitle = activeWorkspaceTitle,
+                                isBusy = isBusy,
+                                onRequestMentorship = viewModel::requestMentorship,
+                                onWithdrawRequest = viewModel::withdrawMentorshipRequest
+                            )
+                        }
 
-                    composable(NexusRoute.PROFILE) {
-                        ProfileScreen(
-                            profileState = profileState,
-                            skillsState = skillsState,
-                            portfolioState = portfolioState,
-                            themeMode = themeMode,
-                            isBusy = isBusy,
-                            onUpdateProfile = viewModel::updateProfile,
-                            onAddSkill = viewModel::addSkill,
-                            onRemoveSkill = viewModel::removeSkill,
-                            onThemeModeChanged = onThemeModeChanged
-                        )
-                    }
+                        composable(NexusRoute.PROFILE) {
+                            ProfileScreen(
+                                profileState = profileState,
+                                skillsState = skillsState,
+                                portfolioState = portfolioState,
+                                themeMode = themeMode,
+                                isBusy = isBusy,
+                                onUpdateProfile = viewModel::updateProfile,
+                                onAddSkill = viewModel::addSkill,
+                                onRemoveSkill = viewModel::removeSkill,
+                                onThemeModeChanged = onThemeModeChanged
+                            )
+                        }
 
-                    composable(
-                        route = NexusRoute.TEAM_CHAT_PATTERN,
-                        arguments = listOf(
-                            navArgument("workspaceId") { type = NavType.StringType },
-                            navArgument("workspaceTitle") { type = NavType.StringType }
-                        )
-                    ) { entry ->
-                        val workspaceId = Uri.decode(entry.arguments?.getString("workspaceId").orEmpty())
-                            .ifBlank { "krishimitra_ai" }
-                        val workspaceTitle = Uri.decode(entry.arguments?.getString("workspaceTitle").orEmpty())
-                            .ifBlank { "KrishiMitra AI" }
-                        val activeName = (profileState as? UiState.Success)?.data?.fullName
-                            ?.ifBlank { displayName }
-                            ?.ifBlank { "Aarav Sharma" }
-                            ?: "Aarav Sharma"
+                        composable(NexusRoute.MENTOR_EXPLORE) {
+                            MentorExploreScreen(
+                                projectsState = exploreProjectsState,
+                                reviewRequestsState = mentorReviewRequestsState,
+                                isBusy = isBusy,
+                                onOfferGuidance = viewModel::offerGuidanceForProject
+                            )
+                        }
 
-                        TeamChatScreen(
-                            workspaceId = workspaceId,
-                            workspaceTitle = workspaceTitle,
-                            messagesState = messagesState,
-                            senderName = activeName,
-                            onBack = { navController.popBackStack() },
-                            onSendMessage = viewModel::sendTeamMessage
-                        )
+                        composable(NexusRoute.MENTOR_REVIEWS) {
+                            MentorReviewRequestsScreen(
+                                reviewRequestsState = mentorReviewRequestsState,
+                                isBusy = isBusy,
+                                onUpdateReview = viewModel::reviewMentorRequest
+                            )
+                        }
+
+                        composable(NexusRoute.MENTOR_PORTFOLIO) {
+                            MentorPortfolioScreen(
+                                portfolioState = portfolioState,
+                                reviewRequestsState = mentorReviewRequestsState,
+                                isBusy = isBusy,
+                                onAddEntry = viewModel::addPortfolioProject,
+                                onDeleteEntry = viewModel::deletePortfolioProject
+                            )
+                        }
+
+                        composable(NexusRoute.MENTOR_PROFILE) {
+                            MentorProfileScreen(
+                                profileState = profileState,
+                                reviewRequestsState = mentorReviewRequestsState,
+                                portfolioState = portfolioState,
+                                themeMode = themeMode,
+                                isBusy = isBusy,
+                                onUpdateMentorProfile = viewModel::updateMentorProfile,
+                                onThemeModeChanged = onThemeModeChanged
+                            )
+                        }
+
+                        composable(
+                            route = NexusRoute.TEAM_CHAT_PATTERN,
+                            arguments = listOf(
+                                navArgument("workspaceId") { type = NavType.StringType },
+                                navArgument("workspaceTitle") { type = NavType.StringType }
+                            )
+                        ) { entry ->
+                            val workspaceId = Uri.decode(entry.arguments?.getString("workspaceId").orEmpty())
+                                .ifBlank { "krishimitra_ai" }
+                            val workspaceTitle = Uri.decode(entry.arguments?.getString("workspaceTitle").orEmpty())
+                                .ifBlank { "KrishiMitra AI" }
+                            val activeName = (profileState as? UiState.Success)?.data?.fullName
+                                ?.ifBlank { displayName }
+                                ?.ifBlank { "Aarav Sharma" }
+                                ?: "Aarav Sharma"
+
+                            TeamChatScreen(
+                                workspaceId = workspaceId,
+                                workspaceTitle = workspaceTitle,
+                                messagesState = messagesState,
+                                senderName = activeName,
+                                onBack = { navController.popBackStack() },
+                                onSendMessage = viewModel::sendTeamMessage
+                            )
+                        }
                     }
                 }
             }

@@ -4,11 +4,14 @@ import android.content.Context
 import com.example.R
 import com.example.data.firebase.OperationType
 import com.example.data.firebase.handleFirestoreError
+import com.example.data.model.AccountRole
 import com.example.data.model.ExploreProject
 import com.example.data.model.JoinRequestDecision
 import com.example.data.model.JoinStatus
 import com.example.data.model.MentorProfile
 import com.example.data.model.MentorRequestStatus
+import com.example.data.model.MentorReviewRequest
+import com.example.data.model.MentorReviewStatus
 import com.example.data.model.PeerRating
 import com.example.data.model.PortfolioProject
 import com.example.data.model.ProjectCategory
@@ -20,6 +23,7 @@ import com.example.data.model.TeamJoinRequest
 import com.example.data.model.TeamMessage
 import com.example.data.model.WorkspaceProject
 import com.example.data.model.WorkspaceTask
+import com.example.data.preferences.OnboardingDraft
 import com.google.firebase.Firebase
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
@@ -162,6 +166,24 @@ class NexusRepository(
             }
             .guardStream(userId, OperationType.LIST, "users/$userId/join_requests")
 
+    fun observeMentorReviewRequests(userId: String): Flow<List<MentorReviewRequest>> =
+        db.collection("users").document(userId).collection("mentor_review_requests")
+            .snapshots()
+            .map { snap ->
+                snap.toObjects(MentorReviewRequest::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                    .sortedWith(
+                        compareBy<MentorReviewRequest> {
+                            when (MentorReviewStatus.fromRaw(it.status)) {
+                                MentorReviewStatus.PENDING -> 0
+                                MentorReviewStatus.ACCEPTED -> 1
+                                MentorReviewStatus.COMPLETED -> 2
+                                MentorReviewStatus.DECLINED -> 3
+                            }
+                        }.thenByDescending { it.createdAt ?: Timestamp(0, 0) }
+                    )
+            }
+            .guardStream(userId, OperationType.LIST, "users/$userId/mentor_review_requests")
+
     private fun defaultJoinRequests(userId: String, safeCollege: String): List<Pair<String, TeamJoinRequest>> = listOf(
         "req_priya_swasthya" to TeamJoinRequest(
             userId = userId,
@@ -204,48 +226,171 @@ class NexusRepository(
         )
     )
 
+    private fun defaultMentorReviewRequests(userId: String, safeCollege: String): List<Pair<String, MentorReviewRequest>> = listOf(
+        "mreq_aarav_krishimitra" to MentorReviewRequest(
+            userId = userId,
+            studentName = "Aarav Sharma",
+            studentDegree = "B.Tech CSE '27 • $safeCollege",
+            studentAvatarKey = "aarav",
+            projectTitle = "KrishiMitra AI",
+            category = ProjectCategory.HACKATHON.label,
+            requestNote = "Looking for guidance on offline Room-to-Firestore sync conflicts and CameraX memory usage on budget Android phones.",
+            focusAreas = listOf("Offline Sync", "CameraX", "Architecture"),
+            status = MentorReviewStatus.PENDING.raw
+        ),
+        "mreq_priya_swasthya" to MentorReviewRequest(
+            userId = userId,
+            studentName = "Priya Patel",
+            studentDegree = "B.Tech IT '27 • $safeCollege",
+            studentAvatarKey = "priya",
+            projectTitle = "SwasthyaSync",
+            category = ProjectCategory.HACKATHON.label,
+            requestNote = "Would love feedback on our bilingual Gujarati/Hindi voice triage flows and accessibility contrast before SIH finals.",
+            focusAreas = listOf("Voice UX", "Accessibility", "Compose"),
+            status = MentorReviewStatus.PENDING.raw
+        ),
+        "mreq_rohan_agrisense" to MentorReviewRequest(
+            userId = userId,
+            studentName = "Rohan Verma",
+            studentDegree = "B.Tech AI/ML '26 • IIT Gandhinagar",
+            studentAvatarKey = "rohan",
+            projectTitle = "AgriSense IoT",
+            category = ProjectCategory.ACADEMIC.label,
+            requestNote = "Benchmarking quantized TFLite soil anomaly models on-device; need advice on battery-friendly WorkManager scheduling.",
+            focusAreas = listOf("Edge TFLite", "WorkManager"),
+            status = MentorReviewStatus.ACCEPTED.raw
+        ),
+        "mreq_kabir_bhasha" to MentorReviewRequest(
+            userId = userId,
+            studentName = "Kabir Mehta",
+            studentDegree = "B.Tech CSE '26 • DAIICT",
+            studentAvatarKey = "vikram",
+            projectTitle = "BhashaBridge",
+            category = ProjectCategory.OPEN_SOURCE.label,
+            requestNote = "Seeking an API ergonomics review for our Kotlin Multiplatform Indic transliteration SDK.",
+            focusAreas = listOf("KMP", "SDK Design"),
+            status = MentorReviewStatus.COMPLETED.raw,
+            mentorFeedback = "Clean module boundaries. Expose coroutine-first Flow APIs and add ProGuard consumer rules before v1.0."
+        )
+    )
+
     suspend fun seedInitialDataIfNeeded(
         userId: String,
-        preferredName: String,
-        preferredCollege: String,
-        preferredBatch: String
+        draft: OnboardingDraft,
+        fallbackDisplayName: String
     ): Result<Unit> {
         val userRef = db.collection("users").document(userId)
         return try {
             requireVerifiedUser(userId)
-            val safeCollege = preferredCollege.trim().take(80).ifBlank { "CHARUSAT" }
+            val role = draft.accountRole
+            val safeCollege = draft.college.trim().take(80).ifBlank { "CHARUSAT" }
+            val safeRoleTitle = draft.mentorRoleTitle.trim().take(80).ifBlank { "Staff Android Engineer" }
+            val safeOrg = draft.mentorOrganization.trim().take(80).ifBlank { "Nexus Mentor Network" }
+            val safeTopics = draft.mentorTopicsCsv
+                .split(",")
+                .map { it.trim().take(40) }
+                .filter { it.isNotEmpty() }
+                .take(10)
+                .ifEmpty { listOf("Android Systems", "Jetpack Compose") }
+            val safeBatch = draft.batchYear.trim().take(10).ifBlank { "2027" }
+            val shortBatch = if (safeBatch.length >= 2) safeBatch.takeLast(2) else safeBatch
+            val safeName = draft.fullName.trim().ifBlank { fallbackDisplayName }.take(80).ifBlank {
+                if (role == AccountRole.MENTOR) "Ananya Deshmukh" else "Aarav Sharma"
+            }
+
             val existing = userRef.get().await()
             if (existing.exists()) {
+                val userCollege = existing.getString("college")?.ifBlank { safeCollege } ?: safeCollege
+                val backfillBatch = db.batch()
+                var hasWrites = false
+
+                if (draft.hasPendingSetup) {
+                    val roleUpdate = if (role == AccountRole.MENTOR) {
+                        mapOf(
+                            "fullName" to safeName,
+                            "accountRole" to AccountRole.MENTOR.raw,
+                            "mentorRoleTitle" to safeRoleTitle,
+                            "mentorOrganization" to safeOrg,
+                            "mentorTopics" to safeTopics,
+                            "degree" to "Mentor • $safeOrg".take(80),
+                            "headline" to "$safeRoleTitle • $safeOrg".take(120),
+                            "levelTitle" to "Mentor",
+                            "avatarKey" to "ananya",
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
+                    } else {
+                        mapOf(
+                            "fullName" to safeName,
+                            "college" to safeCollege,
+                            "batchYear" to safeBatch,
+                            "degree" to "B.Tech CSE '$shortBatch",
+                            "accountRole" to AccountRole.STUDENT.raw,
+                            "levelTitle" to "Builder",
+                            "avatarKey" to "aarav",
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
+                    }
+                    backfillBatch.update(userRef, roleUpdate)
+                    hasWrites = true
+                }
+
                 val existingJoinReqs = userRef.collection("join_requests").limit(1).get().await()
                 if (existingJoinReqs.isEmpty) {
-                    val userCollege = existing.getString("college")?.ifBlank { safeCollege } ?: safeCollege
-                    val seedBatch = db.batch()
                     defaultJoinRequests(userId, userCollege).forEach { (id, req) ->
-                        seedBatch.set(userRef.collection("join_requests").document(id), req.toCreateMap())
+                        backfillBatch.set(userRef.collection("join_requests").document(id), req.toCreateMap())
                     }
-                    seedBatch.commit().await()
+                    hasWrites = true
+                }
+
+                val existingMentorReqs = userRef.collection("mentor_review_requests").limit(1).get().await()
+                if (existingMentorReqs.isEmpty) {
+                    defaultMentorReviewRequests(userId, userCollege).forEach { (id, req) ->
+                        backfillBatch.set(userRef.collection("mentor_review_requests").document(id), req.toCreateMap())
+                    }
+                    hasWrites = true
+                }
+
+                if (hasWrites) {
+                    backfillBatch.commit().await()
                 }
                 return Result.success(Unit)
             }
 
-            val safeName = preferredName.trim().take(80).ifBlank { "Aarav Sharma" }
-            val safeBatch = preferredBatch.trim().take(10).ifBlank { "2027" }
-            val shortBatch = if (safeBatch.length >= 2) safeBatch.takeLast(2) else safeBatch
-
             val batch = db.batch()
-            val profile = StudentProfile(
-                userId = userId,
-                fullName = safeName,
-                college = safeCollege,
-                batchYear = safeBatch,
-                degree = "B.Tech CSE '$shortBatch",
-                headline = "Aspiring Android & ML Engineer",
-                level = 5L,
-                levelTitle = "Builder",
-                streakDays = 9L,
-                contributions90d = 48L,
-                avatarKey = "aarav"
-            )
+            val profile = if (role == AccountRole.MENTOR) {
+                StudentProfile(
+                    userId = userId,
+                    fullName = safeName,
+                    college = safeOrg,
+                    batchYear = "2026",
+                    degree = "Mentor • $safeOrg".take(80),
+                    headline = "$safeRoleTitle • $safeOrg".take(120),
+                    accountRole = AccountRole.MENTOR.raw,
+                    mentorRoleTitle = safeRoleTitle,
+                    mentorOrganization = safeOrg,
+                    mentorTopics = safeTopics,
+                    level = 8L,
+                    levelTitle = "Mentor",
+                    streakDays = 14L,
+                    contributions90d = 64L,
+                    avatarKey = "ananya"
+                )
+            } else {
+                StudentProfile(
+                    userId = userId,
+                    fullName = safeName,
+                    college = safeCollege,
+                    batchYear = safeBatch,
+                    degree = "B.Tech CSE '$shortBatch",
+                    headline = "Aspiring Android & ML Engineer",
+                    accountRole = AccountRole.STUDENT.raw,
+                    level = 5L,
+                    levelTitle = "Builder",
+                    streakDays = 9L,
+                    contributions90d = 48L,
+                    avatarKey = "aarav"
+                )
+            }
             batch.set(userRef, profile.toCreateMap())
 
             val skills = listOf(
@@ -258,22 +403,41 @@ class NexusRepository(
                 batch.set(userRef.collection("skills").document(id), skill.toCreateMap())
             }
 
-            val portfolio = listOf(
-                "port_krishimitra" to PortfolioProject(
-                    userId = userId,
-                    title = "KrishiMitra AI",
-                    role = "Team Lead",
-                    completedDateLabel = "Oct 2026",
-                    summary = "Offline-first crop disease scanner for Gujarat farmers using Kotlin and TFLite."
-                ),
-                "port_campusbus" to PortfolioProject(
-                    userId = userId,
-                    title = "CampusBus Live",
-                    role = "Team Lead",
-                    completedDateLabel = "Jul 2026",
-                    summary = "Real-time shuttle tracker for $safeCollege commuters with low-bandwidth alerts."
+            val portfolio = if (role == AccountRole.MENTOR) {
+                listOf(
+                    "port_krishimitra" to PortfolioProject(
+                        userId = userId,
+                        title = "KrishiMitra AI",
+                        role = "Architecture Mentor",
+                        completedDateLabel = "Oct 2026",
+                        summary = "Guided offline-first sync design and CameraX optimization across 4 student builders."
+                    ),
+                    "port_bhashabridge" to PortfolioProject(
+                        userId = userId,
+                        title = "BhashaBridge SDK",
+                        role = "Open Source Reviewer",
+                        completedDateLabel = "Aug 2026",
+                        summary = "Reviewed Kotlin Multiplatform module boundaries and coroutine Flow APIs for Indic NLP."
+                    )
                 )
-            )
+            } else {
+                listOf(
+                    "port_krishimitra" to PortfolioProject(
+                        userId = userId,
+                        title = "KrishiMitra AI",
+                        role = "Team Lead",
+                        completedDateLabel = "Oct 2026",
+                        summary = "Offline-first crop disease scanner for Gujarat farmers using Kotlin and TFLite."
+                    ),
+                    "port_campusbus" to PortfolioProject(
+                        userId = userId,
+                        title = "CampusBus Live",
+                        role = "Team Lead",
+                        completedDateLabel = "Jul 2026",
+                        summary = "Real-time shuttle tracker for $safeCollege commuters with low-bandwidth alerts."
+                    )
+                )
+            }
             portfolio.forEach { (id, item) ->
                 batch.set(userRef.collection("portfolio_projects").document(id), item.toCreateMap())
             }
@@ -446,6 +610,10 @@ class NexusRepository(
 
             defaultJoinRequests(userId, safeCollege).forEach { (id, req) ->
                 batch.set(userRef.collection("join_requests").document(id), req.toCreateMap())
+            }
+
+            defaultMentorReviewRequests(userId, safeCollege).forEach { (id, req) ->
+                batch.set(userRef.collection("mentor_review_requests").document(id), req.toCreateMap())
             }
 
             batch.commit().await()
@@ -857,6 +1025,178 @@ class NexusRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateMentorProfile(
+        userId: String,
+        fullName: String,
+        roleTitle: String,
+        organization: String,
+        topics: List<String>,
+        headline: String
+    ): Result<Unit> {
+        val docRef = db.collection("users").document(userId)
+        return try {
+            requireVerifiedUser(userId)
+            val cleanName = fullName.trim()
+            val cleanRole = roleTitle.trim()
+            val cleanOrg = organization.trim()
+            val cleanTopics = topics.map { it.trim().take(40) }.filter { it.isNotEmpty() }.take(10)
+            val cleanHeadline = headline.trim().ifBlank { "$cleanRole • $cleanOrg" }.take(120)
+            require(cleanName.length in 1..80) { "Full name must be 1 to 80 characters." }
+            require(cleanRole.length in 1..80) { "Role or title must be 1 to 80 characters." }
+            require(cleanOrg.length in 1..80) { "Organization must be 1 to 80 characters." }
+            require(cleanTopics.isNotEmpty()) { "Add at least one expertise topic." }
+            docRef.update(
+                mapOf(
+                    "fullName" to cleanName,
+                    "mentorRoleTitle" to cleanRole,
+                    "mentorOrganization" to cleanOrg,
+                    "mentorTopics" to cleanTopics,
+                    "college" to cleanOrg,
+                    "degree" to "Mentor • $cleanOrg".take(80),
+                    "headline" to cleanHeadline,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, docRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateMentorReviewRequest(
+        userId: String,
+        request: MentorReviewRequest,
+        newStatus: MentorReviewStatus,
+        feedback: String,
+        logToPortfolio: Boolean
+    ): Result<Unit> {
+        val userRef = db.collection("users").document(userId)
+        val reqRef = userRef.collection("mentor_review_requests").document(request.id)
+        return try {
+            requireVerifiedUser(userId)
+            require(request.id.isNotBlank()) { "Review request ID cannot be blank." }
+            val cleanFeedback = feedback.trim().take(500)
+            val batch = db.batch()
+            val updateMap = mutableMapOf<String, Any>(
+                "status" to newStatus.raw,
+                "mentorFeedback" to cleanFeedback,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            batch.update(reqRef, updateMap)
+
+            if (newStatus == MentorReviewStatus.COMPLETED && logToPortfolio) {
+                val monthLabel = SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(Date())
+                val entry = PortfolioProject(
+                    userId = userId,
+                    title = request.projectTitle.take(80),
+                    role = "Mentor Reviewer",
+                    completedDateLabel = monthLabel.take(30),
+                    summary = cleanFeedback.ifBlank {
+                        "Completed technical review for ${request.studentName} on ${request.projectTitle}."
+                    }.take(300)
+                )
+                batch.set(userRef.collection("portfolio_projects").document(), entry.toCreateMap())
+            }
+
+            batch.commit().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, reqRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun offerGuidanceForProject(
+        userId: String,
+        project: ExploreProject,
+        note: String
+    ): Result<Unit> {
+        val colRef = db.collection("users").document(userId).collection("mentor_review_requests")
+        return try {
+            requireVerifiedUser(userId)
+            val cleanNote = note.trim().take(400).ifBlank {
+                "Offered mentorship guidance on ${project.title}."
+            }
+            val safeCategory = ProjectCategory.fromRaw(project.category).label
+            val focus = project.openRoles.take(4).map { it.take(40) }.ifEmpty { listOf("Architecture") }
+            val entry = MentorReviewRequest(
+                userId = userId,
+                studentName = "$safeCategory Team".take(80),
+                studentDegree = project.eventLabel.take(100).ifBlank { "Student Team" },
+                studentAvatarKey = "aarav",
+                projectTitle = project.title.take(80),
+                category = safeCategory,
+                requestNote = cleanNote,
+                focusAreas = focus,
+                status = MentorReviewStatus.ACCEPTED.raw
+            )
+            colRef.document().set(entry.toCreateMap()).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, colRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun addPortfolioProject(
+        userId: String,
+        title: String,
+        role: String,
+        completedDateLabel: String,
+        summary: String
+    ): Result<Unit> {
+        val colRef = db.collection("users").document(userId).collection("portfolio_projects")
+        return try {
+            requireVerifiedUser(userId)
+            val cleanTitle = title.trim()
+            val cleanRole = role.trim()
+            val cleanDate = completedDateLabel.trim().ifBlank {
+                SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(Date())
+            }
+            val cleanSummary = summary.trim()
+            require(cleanTitle.length in 1..80) { "Title must be 1 to 80 characters." }
+            require(cleanRole.length in 1..50) { "Role must be 1 to 50 characters." }
+            require(cleanDate.length in 1..30) { "Date label must be 1 to 30 characters." }
+            require(cleanSummary.length in 1..300) { "Summary must be 1 to 300 characters." }
+            val entry = PortfolioProject(
+                userId = userId,
+                title = cleanTitle,
+                role = cleanRole,
+                completedDateLabel = cleanDate,
+                summary = cleanSummary
+            )
+            colRef.document().set(entry.toCreateMap()).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, colRef.path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deletePortfolioProject(userId: String, portfolioId: String): Result<Unit> {
+        val docRef = db.collection("users").document(userId).collection("portfolio_projects").document(portfolioId)
+        return try {
+            requireVerifiedUser(userId)
+            require(portfolioId.isNotBlank()) { "Portfolio entry ID cannot be blank." }
+            docRef.delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, docRef.path)
             Result.failure(e)
         }
     }

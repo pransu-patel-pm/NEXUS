@@ -368,3 +368,130 @@ test("Authenticated user: team join_requests review, immutability, validation, a
   await assertFails(unauthDb.collection("users").doc(ALICE_UID).collection("join_requests").get());
 });
 
+test("Authenticated user: mentor role profile fields and mentor_review_requests rules", async () => {
+  const mentorUid = "mentor_ananya";
+  const mentorDb = testEnv.authenticatedContext(mentorUid).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const now = new Date(Date.now() - 1000);
+
+  // Mentor profile create succeeds with role-specific optional fields
+  await assertSucceeds(
+    mentorDb.collection("users").doc(mentorUid).set({
+      userId: mentorUid,
+      fullName: "Ananya Deshmukh",
+      college: "Razorpay",
+      batchYear: "2026",
+      degree: "Mentor • Razorpay",
+      headline: "Staff Android Engineer • Razorpay",
+      accountRole: "MENTOR",
+      mentorRoleTitle: "Staff Android Engineer",
+      mentorOrganization: "Razorpay",
+      mentorTopics: ["Android Systems", "Jetpack Compose"],
+      level: 8,
+      levelTitle: "Mentor",
+      streakDays: 14,
+      contributions90d: 62,
+      avatarKey: "ananya",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Invalid accountRole fails
+  await assertFails(
+    mentorDb.collection("users").doc(mentorUid).update({
+      accountRole: "ADMIN",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Valid mentor profile update succeeds
+  await assertSucceeds(
+    mentorDb.collection("users").doc(mentorUid).update({
+      mentorRoleTitle: "Principal Android Engineer",
+      mentorTopics: ["Android Systems", "Architecture", "Compose"],
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Create mentor review request
+  await assertSucceeds(
+    mentorDb.collection("users").doc(mentorUid).collection("mentor_review_requests").doc("mreq_1").set({
+      userId: mentorUid,
+      studentName: "Aarav Sharma",
+      studentDegree: "B.Tech CSE '27 • CHARUSAT",
+      studentAvatarKey: "aarav",
+      projectTitle: "KrishiMitra AI",
+      category: "Hackathon",
+      requestNote: "Need feedback on offline sync & CameraX architecture.",
+      focusAreas: ["Architecture", "Offline Sync"],
+      status: "PENDING",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Owner list & status/feedback update succeed
+  await assertSucceeds(
+    mentorDb.collection("users").doc(mentorUid).collection("mentor_review_requests").get()
+  );
+  await assertSucceeds(
+    mentorDb.collection("users").doc(mentorUid).collection("mentor_review_requests").doc("mreq_1").update({
+      status: "COMPLETED",
+      mentorFeedback: "Great modular separation. Add retry backoff to sync queue.",
+      updatedAt: new Date(Date.now() - 400),
+    })
+  );
+
+  // Invalid status fails
+  await assertFails(
+    mentorDb.collection("users").doc(mentorUid).collection("mentor_review_requests").doc("mreq_1").update({
+      status: "APPROVED",
+      updatedAt: new Date(Date.now() - 300),
+    })
+  );
+
+  // Mutating immutable projectTitle or createdAt fails
+  await assertFails(
+    mentorDb.collection("users").doc(mentorUid).collection("mentor_review_requests").doc("mreq_1").update({
+      projectTitle: "Changed Title",
+      status: "ACCEPTED",
+      updatedAt: new Date(Date.now() - 250),
+    })
+  );
+  await assertFails(
+    mentorDb.collection("users").doc(mentorUid).collection("mentor_review_requests").doc("mreq_1").update({
+      createdAt: new Date(Date.now() - 5000),
+      status: "ACCEPTED",
+      updatedAt: new Date(Date.now() - 250),
+    })
+  );
+
+  // Reject @DocumentId `id` field
+  await assertFails(
+    mentorDb.collection("users").doc(mentorUid).collection("mentor_review_requests").doc("mreq_bad").set({
+      id: "mreq_bad",
+      userId: mentorUid,
+      studentName: "Aarav Sharma",
+      studentDegree: "B.Tech CSE '27",
+      studentAvatarKey: "aarav",
+      projectTitle: "Test Project",
+      category: "Academic",
+      focusAreas: ["Architecture"],
+      status: "PENDING",
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Cross-user and unauthenticated access denied
+  await assertFails(bobDb.collection("users").doc(mentorUid).collection("mentor_review_requests").get());
+  await assertFails(
+    bobDb.collection("users").doc(mentorUid).collection("mentor_review_requests").doc("mreq_1").update({
+      status: "DECLINED",
+      updatedAt: new Date(Date.now() - 200),
+    })
+  );
+  await assertFails(unauthDb.collection("users").doc(mentorUid).collection("mentor_review_requests").get());
+});

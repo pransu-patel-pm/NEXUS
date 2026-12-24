@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.model.ExploreProject
 import com.example.data.model.JoinRequestDecision
 import com.example.data.model.MentorProfile
+import com.example.data.model.MentorReviewRequest
+import com.example.data.model.MentorReviewStatus
 import com.example.data.model.PeerRating
 import com.example.data.model.PortfolioProject
 import com.example.data.model.ProjectCategory
@@ -88,16 +90,20 @@ class NexusViewModel(
     val joinRequestsState: StateFlow<UiState<List<TeamJoinRequest>>> =
         repository.observeJoinRequests(currentUserId).toUiStateFlow("Failed to load join requests")
 
+    val mentorReviewRequestsState: StateFlow<UiState<List<MentorReviewRequest>>> =
+        repository.observeMentorReviewRequests(currentUserId).toUiStateFlow("Failed to load review requests")
+
     init {
         viewModelScope.launch {
-            val (draftName, draftCollege, draftBatch) = preferencesRepository.onboardingDraftFlow.first()
-            val resolvedName = draftName.ifBlank { fallbackDisplayName }.ifBlank { "Aarav Sharma" }
-            repository.seedInitialDataIfNeeded(
+            val draft = preferencesRepository.onboardingDraftFlow.first()
+            val seedResult = repository.seedInitialDataIfNeeded(
                 userId = currentUserId,
-                preferredName = resolvedName,
-                preferredCollege = draftCollege,
-                preferredBatch = draftBatch
+                draft = draft,
+                fallbackDisplayName = fallbackDisplayName
             )
+            if (seedResult.isSuccess && draft.hasPendingSetup) {
+                preferencesRepository.clearPendingSetup()
+            }
         }
     }
 
@@ -412,6 +418,131 @@ class NexusViewModel(
             result.fold(
                 onSuccess = { _snackbarEvents.tryEmit("Request withdrawn") },
                 onFailure = { err -> _snackbarEvents.tryEmit(err.localizedMessage ?: "Could not withdraw request") }
+            )
+        }
+    }
+
+    fun updateMentorProfile(
+        fullName: String,
+        roleTitle: String,
+        organization: String,
+        topicsCsv: String,
+        headline: String,
+        onComplete: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            _isBusy.value = true
+            val topics = topicsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            val result = repository.updateMentorProfile(
+                userId = currentUserId,
+                fullName = fullName,
+                roleTitle = roleTitle,
+                organization = organization,
+                topics = topics,
+                headline = headline
+            )
+            _isBusy.value = false
+            result.fold(
+                onSuccess = {
+                    _snackbarEvents.tryEmit("Mentor profile updated")
+                    onComplete()
+                },
+                onFailure = { err ->
+                    _snackbarEvents.tryEmit(err.localizedMessage ?: "Could not update mentor profile")
+                }
+            )
+        }
+    }
+
+    fun reviewMentorRequest(
+        request: MentorReviewRequest,
+        newStatus: MentorReviewStatus,
+        feedback: String = request.mentorFeedback,
+        logToPortfolio: Boolean = false,
+        onComplete: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            _isBusy.value = true
+            val result = repository.updateMentorReviewRequest(
+                userId = currentUserId,
+                request = request,
+                newStatus = newStatus,
+                feedback = feedback,
+                logToPortfolio = logToPortfolio
+            )
+            _isBusy.value = false
+            result.fold(
+                onSuccess = {
+                    val msg = when (newStatus) {
+                        MentorReviewStatus.ACCEPTED -> "Accepted review for ${request.projectTitle}"
+                        MentorReviewStatus.COMPLETED -> if (logToPortfolio) {
+                            "Review completed & logged to Portfolio"
+                        } else {
+                            "Feedback saved for ${request.projectTitle}"
+                        }
+                        MentorReviewStatus.DECLINED -> "Declined ${request.studentName}'s request"
+                        MentorReviewStatus.PENDING -> "Moved ${request.projectTitle} back to Pending"
+                    }
+                    _snackbarEvents.tryEmit(msg)
+                    onComplete()
+                },
+                onFailure = { err ->
+                    _snackbarEvents.tryEmit(err.localizedMessage ?: "Could not update review request")
+                }
+            )
+        }
+    }
+
+    fun offerGuidanceForProject(
+        project: ExploreProject,
+        note: String,
+        onComplete: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            _isBusy.value = true
+            val result = repository.offerGuidanceForProject(currentUserId, project, note)
+            _isBusy.value = false
+            result.fold(
+                onSuccess = {
+                    _snackbarEvents.tryEmit("Added ${project.title} to Review Requests")
+                    onComplete()
+                },
+                onFailure = { err ->
+                    _snackbarEvents.tryEmit(err.localizedMessage ?: "Could not offer guidance")
+                }
+            )
+        }
+    }
+
+    fun addPortfolioProject(
+        title: String,
+        role: String,
+        completedDateLabel: String,
+        summary: String,
+        onComplete: () -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            _isBusy.value = true
+            val result = repository.addPortfolioProject(currentUserId, title, role, completedDateLabel, summary)
+            _isBusy.value = false
+            result.fold(
+                onSuccess = {
+                    _snackbarEvents.tryEmit("Added $title to Portfolio")
+                    onComplete()
+                },
+                onFailure = { err ->
+                    _snackbarEvents.tryEmit(err.localizedMessage ?: "Could not add portfolio entry")
+                }
+            )
+        }
+    }
+
+    fun deletePortfolioProject(portfolioId: String, title: String) {
+        viewModelScope.launch {
+            val result = repository.deletePortfolioProject(currentUserId, portfolioId)
+            result.fold(
+                onSuccess = { _snackbarEvents.tryEmit("Removed $title from Portfolio") },
+                onFailure = { err -> _snackbarEvents.tryEmit(err.localizedMessage ?: "Could not remove entry") }
             )
         }
     }

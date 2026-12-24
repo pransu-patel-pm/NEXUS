@@ -7,6 +7,28 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
 
+enum class AccountRole(val raw: String, val label: String) {
+    STUDENT("STUDENT", "Student"),
+    MENTOR("MENTOR", "Mentor");
+
+    companion object {
+        fun fromRaw(raw: String?): AccountRole =
+            entries.firstOrNull { it.raw.equals(raw, ignoreCase = true) } ?: STUDENT
+    }
+}
+
+enum class MentorReviewStatus(val raw: String, val displayLabel: String) {
+    PENDING("PENDING", "Pending"),
+    ACCEPTED("ACCEPTED", "In Review"),
+    COMPLETED("COMPLETED", "Completed"),
+    DECLINED("DECLINED", "Declined");
+
+    companion object {
+        fun fromRaw(raw: String?): MentorReviewStatus =
+            entries.firstOrNull { it.raw.equals(raw, ignoreCase = true) } ?: PENDING
+    }
+}
+
 enum class ProjectCategory(val label: String) {
     HACKATHON("Hackathon"),
     ACADEMIC("Academic"),
@@ -86,6 +108,10 @@ data class StudentProfile(
     val batchYear: String = "",
     val degree: String = "",
     val headline: String = "",
+    val accountRole: String = AccountRole.STUDENT.raw,
+    val mentorRoleTitle: String = "",
+    val mentorOrganization: String = "",
+    val mentorTopics: List<String> = emptyList(),
     val level: Long = 5L,
     val levelTitle: String = "Builder",
     val streakDays: Long = 9L,
@@ -101,6 +127,10 @@ data class StudentProfile(
         put("batchYear", batchYear)
         put("degree", degree)
         if (headline.isNotBlank()) put("headline", headline)
+        put("accountRole", accountRole)
+        if (mentorRoleTitle.isNotBlank()) put("mentorRoleTitle", mentorRoleTitle)
+        if (mentorOrganization.isNotBlank()) put("mentorOrganization", mentorOrganization)
+        if (mentorTopics.isNotEmpty()) put("mentorTopics", mentorTopics)
         put("level", level)
         put("levelTitle", levelTitle)
         put("streakDays", streakDays)
@@ -357,6 +387,39 @@ data class TeamJoinRequest(
         if (pitchNote.isNotBlank()) put("pitchNote", pitchNote)
         put("verified", verified)
         put("status", status)
+        put("createdAt", FieldValue.serverTimestamp())
+        put("updatedAt", FieldValue.serverTimestamp())
+    }
+}
+
+@Keep
+@IgnoreExtraProperties
+data class MentorReviewRequest(
+    @DocumentId val id: String = "",
+    val userId: String = "",
+    val studentName: String = "",
+    val studentDegree: String = "",
+    val studentAvatarKey: String = "aarav",
+    val projectTitle: String = "",
+    val category: String = ProjectCategory.HACKATHON.label,
+    val requestNote: String = "",
+    val focusAreas: List<String> = emptyList(),
+    val status: String = MentorReviewStatus.PENDING.raw,
+    val mentorFeedback: String = "",
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+) {
+    fun toCreateMap(): Map<String, Any> = buildMap {
+        put("userId", userId)
+        put("studentName", studentName)
+        put("studentDegree", studentDegree)
+        put("studentAvatarKey", studentAvatarKey)
+        put("projectTitle", projectTitle)
+        put("category", category)
+        if (requestNote.isNotBlank()) put("requestNote", requestNote)
+        put("focusAreas", focusAreas)
+        put("status", status)
+        if (mentorFeedback.isNotBlank()) put("mentorFeedback", mentorFeedback)
         put("createdAt", FieldValue.serverTimestamp())
         put("updatedAt", FieldValue.serverTimestamp())
     }

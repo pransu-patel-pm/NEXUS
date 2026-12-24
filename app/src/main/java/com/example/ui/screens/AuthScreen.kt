@@ -21,12 +21,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -55,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.auth.attemptAutoSignIn
 import com.example.auth.onGoogleSignInClicked
+import com.example.data.model.AccountRole
 import com.example.data.preferences.UserPreferencesRepository
 import com.example.ui.components.KolamSymmetryArtwork
 import com.example.ui.components.RangoliHeaderCluster
@@ -62,6 +69,7 @@ import com.example.ui.components.nexusBannerBrush
 import com.example.ui.theme.NexusTheme
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AuthScreen(
     onAuthSuccess: () -> Unit,
@@ -73,9 +81,14 @@ fun AuthScreen(
     val prefsRepo = remember(context) { UserPreferencesRepository(context.applicationContext) }
 
     var isSignUpMode by rememberSaveable { mutableStateOf(false) }
+    var selectedRoleName by rememberSaveable { mutableStateOf(AccountRole.STUDENT.raw) }
+    val selectedRole = AccountRole.fromRaw(selectedRoleName)
     var fullName by rememberSaveable { mutableStateOf("") }
     var college by rememberSaveable { mutableStateOf("CHARUSAT") }
     var batchYear by rememberSaveable { mutableStateOf("2027") }
+    var mentorRoleTitle by rememberSaveable { mutableStateOf("") }
+    var mentorOrganization by rememberSaveable { mutableStateOf("") }
+    var mentorTopicsCsv by rememberSaveable { mutableStateOf("Android Systems, Jetpack Compose") }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -166,23 +179,27 @@ fun AuthScreen(
                                 starStyle = isSignUpMode
                             )
                             AnimatedContent(
-                                targetState = isSignUpMode,
+                                targetState = Pair(isSignUpMode, selectedRole),
                                 label = "auth_header_copy"
-                            ) { signUp ->
+                            ) { (signUp, role) ->
                                 Column(
                                     modifier = Modifier.fillMaxWidth(0.85f),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     Text(
-                                        text = if (signUp) "Join Nexus" else "Welcome back",
+                                        text = when {
+                                            !signUp -> "Welcome back"
+                                            role == AccountRole.MENTOR -> "Join as a Mentor"
+                                            else -> "Join Nexus"
+                                        },
                                         style = MaterialTheme.typography.headlineLarge,
                                         color = ext.textPrimary
                                     )
                                     Text(
-                                        text = if (signUp) {
-                                            "Build a verified portfolio and find your project crew."
-                                        } else {
-                                            "Pick up right where your team left off."
+                                        text = when {
+                                            !signUp -> "Pick up right where your team or mentees left off."
+                                            role == AccountRole.MENTOR -> "Review student architectures and showcase your mentorship impact."
+                                            else -> "Build a verified portfolio and find your project crew."
                                         },
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = ext.textSecondary
@@ -208,11 +225,69 @@ fun AuthScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (isSignUpMode) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "Choose your account role",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ext.textSecondary
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf(
+                                    Triple(AccountRole.STUDENT, "Student", Icons.Rounded.School),
+                                    Triple(AccountRole.MENTOR, "Mentor", Icons.Rounded.WorkspacePremium)
+                                ).forEach { (role, label, icon) ->
+                                    val selected = selectedRole == role
+                                    Surface(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(48.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .clickable {
+                                                errorMessage = null
+                                                selectedRoleName = role.raw
+                                            }
+                                            .testTag("signup_role_${role.raw.lowercase()}"),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                                        )
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center,
+                                            modifier = Modifier.padding(horizontal = 12.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = icon,
+                                                contentDescription = null,
+                                                tint = if (selected) MaterialTheme.colorScheme.primary else ext.textSecondary,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Spacer(modifier = Modifier.size(8.dp))
+                                            Text(
+                                                text = label,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else ext.textPrimary
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         OutlinedTextField(
                             value = fullName,
                             onValueChange = { fullName = it },
                             label = { Text("Full name") },
-                            placeholder = { Text("Aarav Sharma") },
+                            placeholder = {
+                                Text(if (selectedRole == AccountRole.MENTOR) "Ananya Deshmukh" else "Aarav Sharma")
+                            },
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                             colors = OutlinedTextFieldDefaults.colors(
@@ -224,15 +299,49 @@ fun AuthScreen(
                                 .testTag("signup_name_input")
                         )
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
+                        if (selectedRole == AccountRole.STUDENT) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedTextField(
+                                    value = college,
+                                    onValueChange = { college = it },
+                                    label = { Text("College") },
+                                    placeholder = { Text("CHARUSAT") },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                                        focusedContainerColor = MaterialTheme.colorScheme.background
+                                    ),
+                                    modifier = Modifier
+                                        .weight(2f)
+                                        .testTag("signup_college_input")
+                                )
+                                OutlinedTextField(
+                                    value = batchYear,
+                                    onValueChange = { batchYear = it.filter { ch -> ch.isDigit() }.take(4) },
+                                    label = { Text("Batch") },
+                                    placeholder = { Text("2027") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                                        focusedContainerColor = MaterialTheme.colorScheme.background
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("signup_batch_input")
+                                )
+                            }
+                        } else {
                             OutlinedTextField(
-                                value = college,
-                                onValueChange = { college = it },
-                                label = { Text("College") },
-                                placeholder = { Text("CHARUSAT") },
+                                value = mentorRoleTitle,
+                                onValueChange = { mentorRoleTitle = it },
+                                label = { Text("Role / Title") },
+                                placeholder = { Text("Staff Android Engineer") },
                                 singleLine = true,
                                 shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
@@ -240,29 +349,75 @@ fun AuthScreen(
                                     focusedContainerColor = MaterialTheme.colorScheme.background
                                 ),
                                 modifier = Modifier
-                                    .weight(2f)
-                                    .testTag("signup_college_input")
+                                    .fillMaxWidth()
+                                    .testTag("signup_mentor_role_input")
                             )
+
                             OutlinedTextField(
-                                value = batchYear,
-                                onValueChange = { batchYear = it.filter { ch -> ch.isDigit() }.take(4) },
-                                label = { Text("Batch") },
-                                placeholder = { Text("2027") },
+                                value = mentorOrganization,
+                                onValueChange = { mentorOrganization = it },
+                                label = { Text("Organization / Institute") },
+                                placeholder = { Text("Razorpay or IIT Bombay") },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     unfocusedContainerColor = MaterialTheme.colorScheme.background,
                                     focusedContainerColor = MaterialTheme.colorScheme.background
                                 ),
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("signup_batch_input")
+                                    .fillMaxWidth()
+                                    .testTag("signup_mentor_org_input")
                             )
+
+                            OutlinedTextField(
+                                value = mentorTopicsCsv,
+                                onValueChange = { mentorTopicsCsv = it },
+                                label = { Text("Expertise topics (comma-separated)") },
+                                placeholder = { Text("Android Systems, AI/ML") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(12.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.background,
+                                    focusedContainerColor = MaterialTheme.colorScheme.background
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("signup_mentor_topics_input")
+                            )
+
+                            val quickTopics = listOf("Android Systems", "AI/ML", "UI/UX Systems", "Backend")
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                quickTopics.forEach { topic ->
+                                    val active = mentorTopicsCsv
+                                        .split(",")
+                                        .any { it.trim().equals(topic, ignoreCase = true) }
+                                    FilterChip(
+                                        selected = active,
+                                        onClick = {
+                                            val current = mentorTopicsCsv
+                                                .split(",")
+                                                .map { it.trim() }
+                                                .filter { it.isNotEmpty() }
+                                                .toMutableList()
+                                            if (current.any { it.equals(topic, ignoreCase = true) }) {
+                                                current.removeAll { it.equals(topic, ignoreCase = true) }
+                                            } else {
+                                                current.add(topic)
+                                            }
+                                            mentorTopicsCsv = current.joinToString(", ")
+                                        },
+                                        label = { Text(topic, style = MaterialTheme.typography.labelSmall) },
+                                        shape = RoundedCornerShape(10.dp)
+                                    )
+                                }
+                            }
                         }
                     } else {
                         Text(
-                            text = "Sign in with your verified Google account to sync your project workspace, encrypted team chat, and verified skill portfolio.",
+                            text = "Sign in with your verified Google account to access your Student workspace or Mentor review hub.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = ext.textSecondary
                         )
@@ -285,14 +440,35 @@ fun AuthScreen(
                     Button(
                         onClick = {
                             errorMessage = null
-                            if (isSignUpMode && college.trim().isEmpty()) {
-                                errorMessage = "Please enter your college name."
-                                return@Button
+                            if (isSignUpMode) {
+                                if (selectedRole == AccountRole.STUDENT && college.trim().isEmpty()) {
+                                    errorMessage = "Please enter your college name."
+                                    return@Button
+                                }
+                                if (selectedRole == AccountRole.MENTOR) {
+                                    if (mentorRoleTitle.trim().isEmpty() || mentorOrganization.trim().isEmpty()) {
+                                        errorMessage = "Please enter your role and organization."
+                                        return@Button
+                                    }
+                                    if (mentorTopicsCsv.split(",").none { it.trim().isNotEmpty() }) {
+                                        errorMessage = "Please add at least one expertise topic."
+                                        return@Button
+                                    }
+                                }
                             }
                             isLoading = true
                             scope.launch {
                                 if (isSignUpMode) {
-                                    prefsRepo.saveOnboardingDraft(fullName, college, batchYear)
+                                    if (selectedRole == AccountRole.MENTOR) {
+                                        prefsRepo.saveMentorOnboardingDraft(
+                                            name = fullName,
+                                            roleTitle = mentorRoleTitle,
+                                            organization = mentorOrganization,
+                                            topicsCsv = mentorTopicsCsv
+                                        )
+                                    } else {
+                                        prefsRepo.saveStudentOnboardingDraft(fullName, college, batchYear)
+                                    }
                                 }
                                 onGoogleSignInClicked(
                                     context = context,
@@ -331,7 +507,11 @@ fun AuthScreen(
                             )
                         } else {
                             Text(
-                                text = if (isSignUpMode) "Create Account with Google" else "Sign in with Google",
+                                text = when {
+                                    !isSignUpMode -> "Sign in with Google"
+                                    selectedRole == AccountRole.MENTOR -> "Create Mentor Account"
+                                    else -> "Create Student Account"
+                                },
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -392,7 +572,11 @@ fun AuthScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Privacy-first student network • Contact details stay private in team chat",
+                                text = if (isSignUpMode && selectedRole == AccountRole.MENTOR) {
+                                    "Verified Mentor Hub • Review projects & track mentorship impact"
+                                } else {
+                                    "Privacy-first network • Contact details stay private in team chat"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = ext.onSuccessContainer
                             )

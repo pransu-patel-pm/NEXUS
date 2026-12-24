@@ -43,6 +43,10 @@ service cloud.firestore {
              data.batchYear is string && data.batchYear.size() >= 2 && data.batchYear.size() <= 10 &&
              data.degree is string && data.degree.size() >= 1 && data.degree.size() <= 80 &&
              (!('headline' in data) || (data.headline is string && data.headline.size() <= 120)) &&
+             (!('accountRole' in data) || (data.accountRole in ['STUDENT', 'MENTOR'])) &&
+             (!('mentorRoleTitle' in data) || (data.mentorRoleTitle is string && data.mentorRoleTitle.size() <= 80)) &&
+             (!('mentorOrganization' in data) || (data.mentorOrganization is string && data.mentorOrganization.size() <= 80)) &&
+             (!('mentorTopics' in data) || isValidStringArray(data.mentorTopics, 10)) &&
              data.level is int && data.level >= 1 && data.level <= 100 &&
              data.levelTitle is string && data.levelTitle.size() >= 1 && data.levelTitle.size() <= 40 &&
              data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650 &&
@@ -164,18 +168,33 @@ service cloud.firestore {
              isValidTimestamp(data.updatedAt);
     }
 
+    function isValidMentorReviewRequest(data, userId) {
+      return data.userId == userId &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80 &&
+             data.studentDegree is string && data.studentDegree.size() >= 1 && data.studentDegree.size() <= 100 &&
+             data.studentAvatarKey is string && data.studentAvatarKey.size() >= 1 && data.studentAvatarKey.size() <= 40 &&
+             data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 80 &&
+             data.category in ['Hackathon', 'Academic', 'Open Source'] &&
+             (!('requestNote' in data) || (data.requestNote is string && data.requestNote.size() <= 400)) &&
+             isValidStringArray(data.focusAreas, 10) &&
+             data.status in ['PENDING', 'ACCEPTED', 'COMPLETED', 'DECLINED'] &&
+             (!('mentorFeedback' in data) || (data.mentorFeedback is string && data.mentorFeedback.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
       allow list: if isOwner(userId);
       allow create: if isOwner(userId) && isValidId(userId) &&
                        isValidStudentProfile(incoming(), userId) &&
                        incoming().keys().hasAll(['userId', 'fullName', 'college', 'batchYear', 'degree', 'level', 'levelTitle', 'streakDays', 'contributions90d', 'avatarKey', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['userId', 'fullName', 'college', 'batchYear', 'degree', 'headline', 'level', 'levelTitle', 'streakDays', 'contributions90d', 'avatarKey', 'createdAt', 'updatedAt']);
+                       incoming().keys().hasOnly(['userId', 'fullName', 'college', 'batchYear', 'degree', 'headline', 'accountRole', 'mentorRoleTitle', 'mentorOrganization', 'mentorTopics', 'level', 'levelTitle', 'streakDays', 'contributions90d', 'avatarKey', 'createdAt', 'updatedAt']);
       allow update: if isOwner(userId) && isValidId(userId) &&
                        isValidStudentProfile(incoming(), userId) &&
                        incoming().userId == existing().userId &&
                        incoming().createdAt == existing().createdAt &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'college', 'batchYear', 'degree', 'headline', 'level', 'levelTitle', 'streakDays', 'contributions90d', 'avatarKey', 'updatedAt']);
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'college', 'batchYear', 'degree', 'headline', 'accountRole', 'mentorRoleTitle', 'mentorOrganization', 'mentorTopics', 'level', 'levelTitle', 'streakDays', 'contributions90d', 'avatarKey', 'updatedAt']);
       allow delete: if isOwner(userId) && isValidId(userId);
 
       match /skills/{skillId} {
@@ -313,6 +332,21 @@ service cloud.firestore {
                          incoming().projectId == existing().projectId &&
                          incoming().createdAt == existing().createdAt &&
                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(requestId);
+      }
+
+      match /mentor_review_requests/{requestId} {
+        allow get: if isOwner(userId) && isValidId(requestId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(requestId) &&
+                         isValidMentorReviewRequest(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'studentName', 'studentDegree', 'studentAvatarKey', 'projectTitle', 'category', 'focusAreas', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'studentName', 'studentDegree', 'studentAvatarKey', 'projectTitle', 'category', 'requestNote', 'focusAreas', 'status', 'mentorFeedback', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(requestId) &&
+                         isValidMentorReviewRequest(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'mentorFeedback', 'updatedAt']);
         allow delete: if isOwner(userId) && isValidId(requestId);
       }
     }
