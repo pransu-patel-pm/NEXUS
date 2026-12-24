@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wrap Up &amp; Rate Teammates — Nexus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'heatmap-3': '#10B981',
+        'light-primary': '#283593',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8EAF6',
+        'light-on-primary-container': '#1A237E',
+        'light-secondary': '#F59E0B',
+        'light-on-secondary': '#1A1D2E',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#1A1D2E',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#1A1D2E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1D2E',
+        'light-surface-variant': '#EFECE6',
+        'light-on-surface-variant': '#5A607A',
+        'light-success': '#10B981',
+        'light-on-success': '#052E22',
+        'light-success-container': '#D1FAE5',
+        'light-on-success-container': '#064E3B',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-text-primary': '#1A1D2E',
+        'light-text-secondary': '#5A607A',
+        'light-outline': '#DDD8CE',
+        'light-heatmap-0': '#EFECE6',
+        'light-heatmap-1': '#C6F6D5',
+        'light-heatmap-2': '#6EE7B7',
+        'light-heatmap-4': '#047857',
+        'dark-primary': '#7986CB',
+        'dark-on-primary': '#0F1642',
+        'dark-primary-container': '#1E2558',
+        'dark-on-primary-container': '#E8EAF6',
+        'dark-secondary': '#FBBF24',
+        'dark-on-secondary': '#1A1D2E',
+        'dark-secondary-container': '#452B06',
+        'dark-on-secondary-container': '#FEF3C7',
+        'dark-background': '#101322',
+        'dark-on-background': '#F4F3EF',
+        'dark-surface': '#181C30',
+        'dark-on-surface': '#F4F3EF',
+        'dark-surface-variant': '#242942',
+        'dark-on-surface-variant': '#A4ABC4',
+        'dark-success': '#34D399',
+        'dark-on-success': '#052E22',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#D1FAE5',
+        'dark-error': '#F87171',
+        'dark-on-error': '#450A0A',
+        'dark-text-primary': '#F4F3EF',
+        'dark-text-secondary': '#A4ABC4',
+        'dark-outline': '#2E3452',
+        'dark-heatmap-0': '#242942',
+        'dark-heatmap-1': '#064E3B',
+        'dark-heatmap-2': '#047857',
+        'dark-heatmap-4': '#34D399',
+      },
+      borderRadius: {
+        'heatmap': '3px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="max-w-[390px] mx-auto min-h-[884px] bg-light-surface-variant flex flex-col justify-end relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Dimmed Background Context -->
+    <div class="absolute inset-0 px-page-margin pt-lg opacity-45 pointer-events-none select-none" aria-hidden="true">
+      <div class="flex items-center justify-between">
+        <span class="font-headline text-headline-lg-mobile text-light-text-primary">KrishiMitra AI</span>
+        <span class="px-sm py-xs rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Completed</span>
+      </div>
+      <div class="mt-lg rounded-lg bg-light-surface p-page-margin border border-light-outline">
+        <p class="font-title text-title-sm text-light-text-primary">Nice work shipping that!</p>
+        <p class="font-body text-body-sm text-light-text-secondary">4/4 milestones completed</p>
+      </div>
+    </div>
+
+    <!-- Scrim -->
+    <div class="absolute inset-0 bg-light-on-background/40" aria-hidden="true"></div>
+
+    <!-- Material 3 Bottom Sheet -->
+    <section role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="relative z-10 w-full rounded-t-xl bg-light-surface border-t border-light-outline px-page-margin pt-card-gap pb-xl shadow-lg flex flex-col gap-page-margin">
+      <!-- Drag Handle -->
+      <div class="flex justify-center" aria-hidden="true">
+        <span class="w-9 h-1 rounded-full bg-light-outline"></span>
+      </div>
+
+      <!-- Header -->
+      <header class="flex items-center justify-between">
+        <div>
+          <h1 id="sheet-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-text-primary">
+            Wrap Up &amp; Rate Teammates
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">
+            KrishiMitra AI • Peer Review
+          </p>
+        </div>
+        <a href="../project-workspace/ProjectWorkspace.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Close rating sheet" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-surface-variant text-light-text-primary">
+          <span class="material-symbols-rounded text-[20px]" aria-hidden="true">close</span>
+        </a>
+      </header>
+
+      <!-- Mint Privacy Shield Banner -->
+      <div class="rounded-lg bg-light-success-container text-light-on-success-container p-card-gap flex items-start gap-card-gap">
+        <span class="material-symbols-rounded text-[22px] shrink-0 mt-0.5" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified_user</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-pretty">
+          100% Anonymous — Individual ratings are never shown to teammates. Averages unlock only after 3+ peer reviews.
+        </p>
+      </div>
+
+      <!-- Teammate Tabs -->
+      <div role="tablist" aria-label="Select teammate to rate" class="grid grid-cols-2 p-xs rounded-md bg-light-surface-variant gap-xs">
+        <button role="tab" id="tab-priya" aria-selected="true" class="teammate-tab inline-flex items-center justify-center gap-sm py-sm px-card-gap rounded-sm bg-light-surface text-light-primary font-label text-label-lg shadow-sm">
+          <img src="images/image_1.png" alt class="w-6 h-6 rounded-full object-cover">
+          <span data-design-text-token="label-lg">Priya</span>
+        </button>
+        <button role="tab" id="tab-rohan" aria-selected="false" class="teammate-tab inline-flex items-center justify-center gap-sm py-sm px-card-gap rounded-sm text-light-text-secondary font-label text-label-lg">
+          <img src="images/image_2.png" alt class="w-6 h-6 rounded-full object-cover">
+          <span data-design-text-token="label-lg">Rohan</span>
+        </button>
+      </div>
+
+      <!-- Subtle Geometric Rangoli Dot-Lattice Divider -->
+      <div class="flex items-center justify-center" aria-hidden="true">
+        <svg viewBox="0 0 320 12" class="w-full h-3 opacity-55" fill="none">
+          <line x1="0" y1="6" x2="124" y2="6" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="2 4"></line>
+          <circle cx="140" cy="6" r="1.8" fill="#F59E0B"></circle>
+          <circle cx="150" cy="2.5" r="1.3" fill="#283593"></circle>
+          <circle cx="150" cy="9.5" r="1.3" fill="#283593"></circle>
+          <rect x="157.5" y="3.5" width="5" height="5" rx="1" transform="rotate(45 160 6)" stroke="#283593" stroke-width="1.2"></rect>
+          <circle cx="170" cy="2.5" r="1.3" fill="#283593"></circle>
+          <circle cx="170" cy="9.5" r="1.3" fill="#283593"></circle>
+          <circle cx="180" cy="6" r="1.8" fill="#F59E0B"></circle>
+          <line x1="196" y1="6" x2="320" y2="6" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="2 4"></line>
+        </svg>
+      </div>
+
+      <!-- Three 1-to-5 Marigold Rating Rows -->
+      <div class="flex flex-col gap-card-gap">
+        <div class="rounded-md bg-light-background border border-light-outline p-card-gap flex items-center justify-between gap-sm">
+          <div>
+            <p data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">Skill Utilization</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">Applied verified craft</p>
+          </div>
+          <div class="rating-row flex items-center gap-xs" data-rating="4" role="group" aria-label="Skill Utilization rating">
+            <button type="button" data-val="1" class="star-btn text-light-secondary" aria-label="1 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="2" class="star-btn text-light-secondary" aria-label="2 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="3" class="star-btn text-light-secondary" aria-label="3 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="4" class="star-btn text-light-secondary" aria-label="4 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="5" class="star-btn text-light-outline" aria-label="5 out of 5"><span class="material-symbols-rounded text-[24px]">star</span></button>
+          </div>
+        </div>
+
+        <div class="rounded-md bg-light-background border border-light-outline p-card-gap flex items-center justify-between gap-sm">
+          <div>
+            <p data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">Teamwork</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">Communication &amp; reliability</p>
+          </div>
+          <div class="rating-row flex items-center gap-xs" data-rating="5" role="group" aria-label="Teamwork rating">
+            <button type="button" data-val="1" class="star-btn text-light-secondary" aria-label="1 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="2" class="star-btn text-light-secondary" aria-label="2 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="3" class="star-btn text-light-secondary" aria-label="3 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="4" class="star-btn text-light-secondary" aria-label="4 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="5" class="star-btn text-light-secondary" aria-label="5 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+          </div>
+        </div>
+
+        <div class="rounded-md bg-light-background border border-light-outline p-card-gap flex items-center justify-between gap-sm">
+          <div>
+            <p data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">Performance</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">Delivery &amp; ownership</p>
+          </div>
+          <div class="rating-row flex items-center gap-xs" data-rating="4" role="group" aria-label="Performance rating">
+            <button type="button" data-val="1" class="star-btn text-light-secondary" aria-label="1 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="2" class="star-btn text-light-secondary" aria-label="2 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="3" class="star-btn text-light-secondary" aria-label="3 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="4" class="star-btn text-light-secondary" aria-label="4 out of 5"><span class="material-symbols-rounded text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+            <button type="button" data-val="5" class="star-btn text-light-outline" aria-label="5 out of 5"><span class="material-symbols-rounded text-[24px]">star</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-width Deep Indigo CTA -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-card-gap rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-95">
+        <span data-design-text-token="label-lg">Submit Anonymous Rating</span>
+      </button>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.teammate-tab');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.className = active
+              ? 'teammate-tab inline-flex items-center justify-center gap-sm py-sm px-card-gap rounded-sm bg-light-surface text-light-primary font-label text-label-lg shadow-sm'
+              : 'teammate-tab inline-flex items-center justify-center gap-sm py-sm px-card-gap rounded-sm text-light-text-secondary font-label text-label-lg';
+          });
+        });
+      });
+
+      document.querySelectorAll('.rating-row').forEach(row => {
+        const stars = row.querySelectorAll('.star-btn');
+        stars.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = Number(btn.getAttribute('data-val'));
+            stars.forEach(s => {
+              const sv = Number(s.getAttribute('data-val'));
+              const icon = s.querySelector('.material-symbols-rounded');
+              if (sv <= val) {
+                s.className = 'star-btn text-light-secondary';
+                icon.style.fontVariationSettings = "'FILL' 1";
+              } else {
+                s.className = 'star-btn text-light-outline';
+                icon.style.fontVariationSettings = "'FILL' 0";
+              }
+            });
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Workspace — KrishiMitra AI — Nexus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'heatmap-3': '#10B981',
+        'light-primary': '#283593',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8EAF6',
+        'light-on-primary-container': '#1A237E',
+        'light-secondary': '#F59E0B',
+        'light-on-secondary': '#1A1D2E',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#1A1D2E',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#1A1D2E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1D2E',
+        'light-surface-variant': '#EFECE6',
+        'light-on-surface-variant': '#5A607A',
+        'light-success': '#10B981',
+        'light-on-success': '#052E22',
+        'light-success-container': '#D1FAE5',
+        'light-on-success-container': '#064E3B',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-text-primary': '#1A1D2E',
+        'light-text-secondary': '#5A607A',
+        'light-outline': '#DDD8CE',
+        'light-heatmap-0': '#EFECE6',
+        'light-heatmap-1': '#C6F6D5',
+        'light-heatmap-2': '#6EE7B7',
+        'light-heatmap-4': '#047857',
+        'dark-primary': '#7986CB',
+        'dark-on-primary': '#0F1642',
+        'dark-primary-container': '#1E2558',
+        'dark-on-primary-container': '#E8EAF6',
+        'dark-secondary': '#FBBF24',
+        'dark-on-secondary': '#1A1D2E',
+        'dark-secondary-container': '#452B06',
+        'dark-on-secondary-container': '#FEF3C7',
+        'dark-background': '#101322',
+        'dark-on-background': '#F4F3EF',
+        'dark-surface': '#181C30',
+        'dark-on-surface': '#F4F3EF',
+        'dark-surface-variant': '#242942',
+        'dark-on-surface-variant': '#A4ABC4',
+        'dark-success': '#34D399',
+        'dark-on-success': '#052E22',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#D1FAE5',
+        'dark-error': '#F87171',
+        'dark-on-error': '#450A0A',
+        'dark-text-primary': '#F4F3EF',
+        'dark-text-secondary': '#A4ABC4',
+        'dark-outline': '#2E3452',
+        'dark-heatmap-0': '#242942',
+        'dark-heatmap-1': '#064E3B',
+        'dark-heatmap-2': '#047857',
+        'dark-heatmap-4': '#34D399',
+      },
+      borderRadius: {
+        'heatmap': '3px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .bg-nexus-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(40, 53, 147, 0.12) 100%);
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="max-w-[390px] mx-auto min-h-[884px] bg-light-background flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Bar -->
+    <header class="px-page-margin pt-lg pb-card-gap bg-light-surface border-b border-light-outline flex flex-col gap-card-gap relative overflow-hidden">
+      <!-- Subtle Kolam Watermark -->
+      <svg viewBox="0 0 96 96" class="w-20 h-20 absolute -right-4 -top-4 opacity-15 pointer-events-none" fill="none" aria-hidden="true">
+        <circle cx="48" cy="48" r="38" stroke="#283593" stroke-width="1.4" stroke-dasharray="3 4"></circle>
+        <rect x="28" y="28" width="40" height="40" rx="4" transform="rotate(45 48 48)" stroke="#F59E0B" stroke-width="1.5"></rect>
+        <circle cx="48" cy="48" r="4" fill="#10B981"></circle>
+      </svg>
+      <div class="flex items-start justify-between gap-sm relative">
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-text-primary">
+            KrishiMitra AI
+          </h1>
+          <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm w-fit tabular-nums">
+            <span class="material-symbols-rounded text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span>
+            Team Formed (4/4)
+          </span>
+        </div>
+
+        <a href="../team-chat/TeamChat.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-xs px-card-gap py-sm rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-md shrink-0 transition-colors duration-state-change hover:opacity-90">
+          <span class="material-symbols-rounded text-[16px]" aria-hidden="true">lock</span>
+          <span data-design-text-token="label-md">E2E Chat</span>
+        </a>
+      </div>
+
+      <!-- Segmented Tabs -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="Workspace sections" class="grid grid-cols-3 p-xs rounded-md bg-light-surface-variant gap-xs">
+          <button role="tab" id="tab-tasks" aria-selected="true" aria-controls="panel-tasks" class="ws-tab py-sm px-sm rounded-sm bg-light-surface text-light-primary font-label text-label-md shadow-sm">
+            <span data-design-text-token="label-md">Tasks</span>
+          </button>
+          <button role="tab" id="tab-team" aria-selected="false" aria-controls="panel-team" class="ws-tab py-sm px-sm rounded-sm text-light-text-secondary font-label text-label-md">
+            <span data-design-text-token="label-md">Team &amp; Mentor</span>
+          </button>
+          <button role="tab" id="tab-brief" aria-selected="false" aria-controls="panel-brief" class="ws-tab py-sm px-sm rounded-sm text-light-text-secondary font-label text-label-md">
+            <span data-design-text-token="label-md">Brief</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin pt-card-gap flex flex-col gap-card-gap">
+      <!-- Tasks Panel -->
+      <div role="tabpanel" id="panel-tasks" aria-labelledby="tab-tasks" class="flex flex-col gap-card-gap">
+        <!-- Skill Filter Chips -->
+        <div class="flex items-center gap-sm overflow-x-auto pb-xs" role="group" aria-label="Filter tasks by skill">
+          <button type="button" data-skill="All" aria-pressed="true" class="skill-chip shrink-0 px-card-gap py-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-md">
+            <span data-design-text-token="label-md">All</span>
+          </button>
+          <button type="button" data-skill="Kotlin" aria-pressed="false" class="skill-chip shrink-0 px-card-gap py-xs rounded-md bg-light-surface border border-light-outline text-light-text-primary font-label text-label-md">
+            <span data-design-text-token="label-md">Kotlin</span>
+          </button>
+          <button type="button" data-skill="ML" aria-pressed="false" class="skill-chip shrink-0 px-card-gap py-xs rounded-md bg-light-surface border border-light-outline text-light-text-primary font-label text-label-md">
+            <span data-design-text-token="label-md">ML</span>
+          </button>
+          <button type="button" data-skill="UI/UX" aria-pressed="false" class="skill-chip shrink-0 px-card-gap py-xs rounded-md bg-light-surface border border-light-outline text-light-text-primary font-label text-label-md">
+            <span data-design-text-token="label-md">UI/UX</span>
+          </button>
+        </div>
+
+        <!-- Subtle Geometric Rangoli Dot-Lattice Divider -->
+        <div class="flex items-center justify-center" aria-hidden="true">
+          <svg viewBox="0 0 320 12" class="w-full h-3 opacity-55" fill="none">
+            <line x1="0" y1="6" x2="124" y2="6" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="2 4"></line>
+            <circle cx="140" cy="6" r="1.8" fill="#F59E0B"></circle>
+            <circle cx="150" cy="2.5" r="1.3" fill="#283593"></circle>
+            <circle cx="150" cy="9.5" r="1.3" fill="#283593"></circle>
+            <rect x="157.5" y="3.5" width="5" height="5" rx="1" transform="rotate(45 160 6)" stroke="#283593" stroke-width="1.2"></rect>
+            <circle cx="170" cy="2.5" r="1.3" fill="#283593"></circle>
+            <circle cx="170" cy="9.5" r="1.3" fill="#283593"></circle>
+            <circle cx="180" cy="6" r="1.8" fill="#F59E0B"></circle>
+            <line x1="196" y1="6" x2="320" y2="6" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="2 4"></line>
+          </svg>
+        </div>
+
+        <!-- Collapsible Group: To Do -->
+        <details open class="flex flex-col gap-sm group">
+          <summary class="list-none cursor-pointer flex items-center justify-between py-xs">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-rounded text-[18px] text-light-text-secondary transition-transform group-open:rotate-90" aria-hidden="true">chevron_right</span>
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">To Do</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary tabular-nums">2 tasks</span>
+          </summary>
+
+          <div class="flex flex-col gap-sm pt-xs">
+            <article data-skill-tag="Kotlin" class="task-card rounded-lg bg-light-surface border border-light-outline p-card-gap shadow-sm flex items-center gap-card-gap">
+              <input type="checkbox" aria-label="Mark Offline Room cache sync done" class="w-5 h-5 rounded-sm border-light-outline text-light-success focus:ring-light-primary shrink-0">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">Offline Room cache sync</h3>
+                <span data-design-text-token="label-sm" class="inline-block w-fit px-sm py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Kotlin</span>
+              </div>
+              <img src="images/image_1.png" alt="Assigned to Aarav" class="w-8 h-8 rounded-full object-cover shrink-0">
+            </article>
+
+            <article data-skill-tag="UI/UX" class="task-card rounded-lg bg-light-surface border border-light-outline p-card-gap shadow-sm flex items-center gap-card-gap">
+              <input type="checkbox" aria-label="Mark Gujarati voice prompt states done" class="w-5 h-5 rounded-sm border-light-outline text-light-success focus:ring-light-primary shrink-0">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">Gujarati voice prompt states</h3>
+                <span data-design-text-token="label-sm" class="inline-block w-fit px-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">UI/UX</span>
+              </div>
+              <img src="images/image_2.png" alt="Assigned to Priya" class="w-8 h-8 rounded-full object-cover shrink-0">
+            </article>
+          </div>
+        </details>
+
+        <!-- Collapsible Group: In Progress -->
+        <details open class="flex flex-col gap-sm group">
+          <summary class="list-none cursor-pointer flex items-center justify-between py-xs">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-rounded text-[18px] text-light-text-secondary transition-transform group-open:rotate-90" aria-hidden="true">chevron_right</span>
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">In Progress</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary tabular-nums">1 task</span>
+          </summary>
+
+          <div class="flex flex-col gap-sm pt-xs">
+            <article data-skill-tag="ML" class="task-card rounded-lg bg-light-surface border border-light-outline p-card-gap shadow-sm flex items-center gap-card-gap">
+              <input type="checkbox" aria-label="Mark Quantize leaf-blight TFLite model done" class="w-5 h-5 rounded-sm border-light-outline text-light-success focus:ring-light-primary shrink-0">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">Quantize leaf-blight TFLite model</h3>
+                <span data-design-text-token="label-sm" class="inline-block w-fit px-sm py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-label text-label-sm">ML</span>
+              </div>
+              <img src="images/image_3.png" alt="Assigned to Rohan" class="w-8 h-8 rounded-full object-cover shrink-0">
+            </article>
+          </div>
+        </details>
+
+        <!-- Collapsible Group: Done -->
+        <details open class="flex flex-col gap-sm group">
+          <summary class="list-none cursor-pointer flex items-center justify-between py-xs">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-rounded text-[18px] text-light-text-secondary transition-transform group-open:rotate-90" aria-hidden="true">chevron_right</span>
+              <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">Done</h2>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary tabular-nums">1 task</span>
+          </summary>
+
+          <div class="flex flex-col gap-sm pt-xs">
+            <article data-skill-tag="Kotlin" class="task-card rounded-lg bg-light-surface-variant/70 border border-light-outline p-card-gap flex items-center gap-card-gap">
+              <input type="checkbox" checked aria-label="CameraX viewfinder capture completed" class="w-5 h-5 rounded-sm border-light-outline text-light-success focus:ring-light-primary shrink-0">
+              <div class="flex-1 min-w-0 flex flex-col gap-xs">
+                <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-secondary line-through">CameraX viewfinder capture</h3>
+                <span data-design-text-token="label-sm" class="inline-block w-fit px-sm py-0.5 rounded-sm bg-light-success-container text-light-on-success-container font-label text-label-sm">Kotlin</span>
+              </div>
+              <img src="images/image_1.png" alt="Assigned to Aarav" class="w-8 h-8 rounded-full object-cover shrink-0">
+            </article>
+          </div>
+        </details>
+      </div>
+
+      <!-- Team & Mentor Panel -->
+      <div role="tabpanel" id="panel-team" aria-labelledby="tab-team" hidden class="flex flex-col gap-card-gap">
+        <div class="rounded-lg bg-light-surface border border-light-outline p-page-margin flex items-center justify-between">
+          <div class="flex items-center gap-card-gap">
+            <img src="images/image_2.png" alt="Priya Patel" class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <p data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">Priya Patel</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">UI/UX Designer</p>
+            </div>
+          </div>
+          <a href="../rate-teammates/RateTeammates.html" class="px-card-gap py-xs rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Wrap Up</a>
+        </div>
+        <div class="rounded-lg bg-light-surface border border-light-outline p-page-margin flex items-center justify-between">
+          <div class="flex items-center gap-card-gap">
+            <img src="images/image_3.png" alt="Rohan Verma" class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <p data-design-text-token="title-sm" class="font-title text-title-sm text-light-text-primary">Rohan Verma</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">ML Engineer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Brief Panel -->
+      <div role="tabpanel" id="panel-brief" aria-labelledby="tab-brief" hidden class="rounded-lg bg-light-surface border border-light-outline p-page-margin flex flex-col gap-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-text-primary">Project Brief</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-text-secondary text-pretty">
+          KrishiMitra AI helps smallholder farmers diagnose cotton and wheat leaf diseases offline with regional voice guidance.
+        </p>
+      </div>
+    </main>
+
+    <!-- Floating "+" Button -->
+    <button type="button" aria-label="Add new task" class="fixed bottom-24 right-4 z-20 w-14 h-14 rounded-lg bg-light-primary text-light-on-primary shadow-md flex items-center justify-center transition-transform duration-state-change hover:scale-105">
+      <span class="material-symbols-rounded text-[26px]" aria-hidden="true">add</span>
+    </button>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-light-surface border-t border-light-outline px-sm py-sm z-30">
+      <div class="grid grid-cols-4 gap-xs">
+        <a href="../explore-teams/ExploreTeams.html" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-light-text-secondary hover:text-light-primary transition-colors duration-state-change">
+          <span class="px-page-margin py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">explore</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Explore</span>
+        </a>
+        <a href="ProjectWorkspace.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-light-primary">
+          <span class="px-page-margin py-0.5 rounded-full bg-light-primary-container flex items-center justify-center">
+            <span class="material-symbols-rounded text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">workspaces</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Workspace</span>
+        </a>
+        <a href="../mentors/Mentors.html" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-light-text-secondary hover:text-light-primary transition-colors duration-state-change">
+          <span class="px-page-margin py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">diversity_3</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mentors</span>
+        </a>
+        <a href="../student-profile/StudentProfile.html" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-light-text-secondary hover:text-light-primary transition-colors duration-state-change">
+          <span class="px-page-margin py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">person</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.ws-tab');
+      const panels = [
+        document.getElementById('panel-tasks'),
+        document.getElementById('panel-team'),
+        document.getElementById('panel-brief')
+      ];
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t, i) => {
+            const active = i === idx;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.className = active
+              ? 'ws-tab py-sm px-sm rounded-sm bg-light-surface text-light-primary font-label text-label-md shadow-sm'
+              : 'ws-tab py-sm px-sm rounded-sm text-light-text-secondary font-label text-label-md';
+            panels[i].hidden = !active;
+          });
+        });
+      });
+
+      const skillChips = document.querySelectorAll('.skill-chip');
+      const taskCards = document.querySelectorAll('.task-card');
+      skillChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const skill = chip.getAttribute('data-skill');
+          skillChips.forEach(c => {
+            const active = c === chip;
+            c.setAttribute('aria-pressed', active ? 'true' : 'false');
+            c.className = active
+              ? 'skill-chip shrink-0 px-card-gap py-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-md'
+              : 'skill-chip shrink-0 px-card-gap py-xs rounded-md bg-light-surface border border-light-outline text-light-text-primary font-label text-label-md';
+          });
+          taskCards.forEach(card => {
+            const tag = card.getAttribute('data-skill-tag');
+            card.hidden = skill !== 'All' && tag !== skill;
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Chat — KrishiMitra AI — Nexus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'heatmap-3': '#10B981',
+        'light-primary': '#283593',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8EAF6',
+        'light-on-primary-container': '#1A237E',
+        'light-secondary': '#F59E0B',
+        'light-on-secondary': '#1A1D2E',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#1A1D2E',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#1A1D2E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1D2E',
+        'light-surface-variant': '#EFECE6',
+        'light-on-surface-variant': '#5A607A',
+        'light-success': '#10B981',
+        'light-on-success': '#052E22',
+        'light-success-container': '#D1FAE5',
+        'light-on-success-container': '#064E3B',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-text-primary': '#1A1D2E',
+        'light-text-secondary': '#5A607A',
+        'light-outline': '#DDD8CE',
+        'light-heatmap-0': '#EFECE6',
+        'light-heatmap-1': '#C6F6D5',
+        'light-heatmap-2': '#6EE7B7',
+        'light-heatmap-4': '#047857',
+        'dark-primary': '#7986CB',
+        'dark-on-primary': '#0F1642',
+        'dark-primary-container': '#1E2558',
+        'dark-on-primary-container': '#E8EAF6',
+        'dark-secondary': '#FBBF24',
+        'dark-on-secondary': '#1A1D2E',
+        'dark-secondary-container': '#452B06',
+        'dark-on-secondary-container': '#FEF3C7',
+        'dark-background': '#101322',
+        'dark-on-background': '#F4F3EF',
+        'dark-surface': '#181C30',
+        'dark-on-surface': '#F4F3EF',
+        'dark-surface-variant': '#242942',
+        'dark-on-surface-variant': '#A4ABC4',
+        'dark-success': '#34D399',
+        'dark-on-success': '#052E22',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#D1FAE5',
+        'dark-error': '#F87171',
+        'dark-on-error': '#450A0A',
+        'dark-text-primary': '#F4F3EF',
+        'dark-text-secondary': '#A4ABC4',
+        'dark-outline': '#2E3452',
+        'dark-heatmap-0': '#242942',
+        'dark-heatmap-1': '#064E3B',
+        'dark-heatmap-2': '#047857',
+        'dark-heatmap-4': '#34D399',
+      },
+      borderRadius: {
+        'heatmap': '3px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="max-w-[390px] mx-auto min-h-[884px] bg-light-background flex flex-col relative pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="px-page-margin py-card-gap bg-light-surface border-b border-light-outline flex items-center gap-card-gap sticky top-0 z-20 relative overflow-hidden">
+      <svg viewBox="0 0 64 64" class="w-12 h-12 absolute -right-2 -top-2 opacity-15 pointer-events-none" fill="none" aria-hidden="true">
+        <circle cx="32" cy="32" r="24" stroke="#283593" stroke-width="1.3" stroke-dasharray="3 3"></circle>
+        <rect x="20" y="20" width="24" height="24" rx="3" transform="rotate(45 32 32)" stroke="#F59E0B" stroke-width="1.4"></rect>
+      </svg>
+      <a href="../project-workspace/ProjectWorkspace.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Project Workspace" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-surface-variant text-light-text-primary shrink-0 relative">
+        <span class="material-symbols-rounded text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <div class="min-w-0 flex-1 flex flex-col gap-xs relative">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-text-primary">
+          KrishiMitra AI
+        </h1>
+        <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm w-fit">
+          <span class="material-symbols-rounded text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">lock</span>
+          End-to-End Encrypted • Contact details private
+        </span>
+      </div>
+    </header>
+
+    <!-- Chat Thread -->
+    <main class="flex-1 px-page-margin py-page-margin flex flex-col gap-card-gap">
+      <div class="flex items-center gap-sm justify-center">
+        <span class="w-8 h-px bg-light-outline" aria-hidden="true"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-light-secondary" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="inline-block px-card-gap py-xs rounded-full bg-light-surface-variant text-light-text-secondary font-label text-label-sm">
+          Today
+        </span>
+        <span class="w-1.5 h-1.5 rounded-full bg-light-secondary" aria-hidden="true"></span>
+        <span class="w-8 h-px bg-light-outline" aria-hidden="true"></span>
+      </div>
+
+      <!-- Incoming message 1 (Priya) -->
+      <div class="flex items-end gap-sm max-w-[85%]">
+        <img src="images/image_1.png" alt="Priya" class="w-7 h-7 rounded-full object-cover shrink-0">
+        <div class="rounded-lg rounded-bl-sm bg-light-surface-variant text-light-text-primary p-card-gap flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Priya</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+            Updated the Gujarati voice prompt screens in the workspace. Ready for a quick check!
+          </p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary self-end tabular-nums">10:14 AM</span>
+        </div>
+      </div>
+
+      <!-- Outgoing message (Aarav) -->
+      <div class="flex items-end justify-end self-end max-w-[85%]">
+        <div class="rounded-lg rounded-br-sm bg-light-primary text-light-on-primary p-card-gap flex flex-col gap-xs">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+            Nice work shipping that! Pulling the assets into the Kotlin CameraX branch now.
+          </p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm opacity-80 self-end tabular-nums">10:16 AM</span>
+        </div>
+      </div>
+
+      <!-- Incoming message 2 (Rohan) -->
+      <div class="flex items-end gap-sm max-w-[85%]">
+        <img src="images/image_2.png" alt="Rohan" class="w-7 h-7 rounded-full object-cover shrink-0">
+        <div class="rounded-lg rounded-bl-sm bg-light-surface-variant text-light-text-primary p-card-gap flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Rohan</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+            Quantized TFLite model is down to 4.2 MB with 93% accuracy. Uploading to the repo.
+          </p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-text-secondary self-end tabular-nums">10:19 AM</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Composer Bar -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-light-surface border-t border-light-outline px-page-margin py-sm z-30">
+      <form class="flex items-center gap-sm" onsubmit="return false;">
+        <input type="text" placeholder="Message team securely..." aria-label="Message team securely" class="flex-1 px-card-gap py-sm rounded-md bg-light-background border border-light-outline text-light-text-primary placeholder:text-light-text-secondary font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+        <button data-component-id="button-icon-primary" data-component-type="button" data-component-variant="icon" type="submit" aria-label="Send message" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-primary text-light-on-primary shrink-0">
+          <span class="material-symbols-rounded text-[20px]" aria-hidden="true">send</span>
+        </button>
+      </form>
+    </footer>
+  </div>
+
+
+</body></html>

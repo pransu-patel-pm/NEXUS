@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nexus_primary">#FF283593</color>
+    <color name="nexus_secondary">#FFF59E0B</color>
+    <color name="nexus_success">#FF10B981</color>
+    <color name="nexus_background">#FFFAF8F5</color>
+</resources>

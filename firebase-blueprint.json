@@ -1,0 +1,224 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Authenticated student profile and contribution summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "fullName": { "type": "string", "description": "Display name of the student." },
+        "college": { "type": "string", "description": "College or university name." },
+        "batchYear": { "type": "string", "description": "Graduation year string." },
+        "degree": { "type": "string", "description": "Degree and batch subtitle." },
+        "headline": { "type": "string", "description": "Short career tagline." },
+        "level": { "type": "integer", "description": "Builder level." },
+        "levelTitle": { "type": "string", "description": "Level title label." },
+        "streakDays": { "type": "integer", "description": "Current contribution streak in days." },
+        "contributions90d": { "type": "integer", "description": "Contribution count in the past 90 days." },
+        "avatarKey": { "type": "string", "description": "Local bundled avatar identifier." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "fullName", "college", "batchYear", "degree", "level", "levelTitle", "streakDays", "contributions90d", "avatarKey", "createdAt", "updatedAt"]
+    },
+    "StudentSkill": {
+      "title": "StudentSkill",
+      "description": "Verified or self-declared student technical skill.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "source": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "source", "verified", "createdAt", "updatedAt"]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Completed project auto-logged into the student portfolio.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "role": { "type": "string" },
+        "completedDateLabel": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "role", "completedDateLabel", "summary", "createdAt", "updatedAt"]
+    },
+    "ExploreProject": {
+      "title": "ExploreProject",
+      "description": "Open student project recruiting team members.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["Hackathon", "Academic", "Open Source"] },
+        "eventLabel": { "type": "string" },
+        "filledSlots": { "type": "integer" },
+        "totalSlots": { "type": "integer" },
+        "openRoles": { "type": "array" },
+        "matchedSkills": { "type": "array" },
+        "aiPick": { "type": "boolean" },
+        "summary": { "type": "string" },
+        "joinStatus": { "type": "string", "enum": ["OPEN", "REQUESTED", "JOINED"] },
+        "requestedRole": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "eventLabel", "filledSlots", "totalSlots", "openRoles", "matchedSkills", "aiPick", "summary", "joinStatus", "createdAt", "updatedAt"]
+    },
+    "WorkspaceProject": {
+      "title": "WorkspaceProject",
+      "description": "Active team workspace with tasks, chat, and project brief.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "statusLabel": { "type": "string" },
+        "brief": { "type": "string" },
+        "filledSlots": { "type": "integer" },
+        "totalSlots": { "type": "integer" },
+        "wrappedUp": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "statusLabel", "brief", "filledSlots", "totalSlots", "wrappedUp", "createdAt", "updatedAt"]
+    },
+    "WorkspaceTask": {
+      "title": "WorkspaceTask",
+      "description": "Task item inside a project workspace.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "title": { "type": "string" },
+        "skillTag": { "type": "string", "enum": ["Kotlin", "ML", "UI/UX", "Backend"] },
+        "status": { "type": "string", "enum": ["TODO", "IN_PROGRESS", "DONE"] },
+        "assigneeName": { "type": "string" },
+        "assigneeAvatarKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "workspaceId", "title", "skillTag", "status", "assigneeName", "assigneeAvatarKey", "createdAt", "updatedAt"]
+    },
+    "TeamMessage": {
+      "title": "TeamMessage",
+      "description": "Message inside the encrypted team chat thread.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderAvatarKey": { "type": "string" },
+        "outgoing": { "type": "boolean" },
+        "body": { "type": "string" },
+        "timeLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "workspaceId", "senderName", "senderAvatarKey", "outgoing", "body", "timeLabel", "createdAt"]
+    },
+    "PeerRating": {
+      "title": "PeerRating",
+      "description": "Anonymous end-of-project peer evaluation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "workspaceId": { "type": "string" },
+        "teammateName": { "type": "string" },
+        "skillUtilization": { "type": "integer" },
+        "teamwork": { "type": "integer" },
+        "performance": { "type": "integer" },
+        "anonymousConfirmed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "workspaceId", "teammateName", "skillUtilization", "teamwork", "performance", "anonymousConfirmed", "createdAt"]
+    },
+    "MentorProfile": {
+      "title": "MentorProfile",
+      "description": "Industry or academic mentor and user mentorship request status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "roleAndOrg": { "type": "string" },
+        "avatarKey": { "type": "string" },
+        "topics": { "type": "array" },
+        "verified": { "type": "boolean" },
+        "requestStatus": { "type": "string", "enum": ["NONE", "PENDING", "ACCEPTED"] },
+        "requestProjectName": { "type": "string" },
+        "requestNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "roleAndOrg", "avatarKey", "topics", "verified", "requestStatus", "createdAt", "updatedAt"]
+    },
+    "TeamJoinRequest": {
+      "title": "TeamJoinRequest",
+      "description": "Incoming team joining request reviewed by the project lead.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "projectTitle": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "applicantDegree": { "type": "string" },
+        "applicantAvatarKey": { "type": "string" },
+        "requestedRole": { "type": "string" },
+        "matchedSkills": { "type": "array" },
+        "pitchNote": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "DECLINED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "projectTitle", "applicantName", "applicantDegree", "applicantAvatarKey", "requestedRole", "matchedSkills", "verified", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Authenticated student profile document."
+    },
+    "/users/{userId}/skills/{skillId}": {
+      "schema": { "$ref": "#/entities/StudentSkill" },
+      "description": "Student skills collection."
+    },
+    "/users/{userId}/portfolio_projects/{portfolioId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Completed student portfolio entries."
+    },
+    "/users/{userId}/explore_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ExploreProject" },
+      "description": "Discoverable open projects and user join request states."
+    },
+    "/users/{userId}/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/WorkspaceProject" },
+      "description": "Active student team workspaces."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/WorkspaceTask" },
+      "description": "Project workspace tasks."
+    },
+    "/users/{userId}/team_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/TeamMessage" },
+      "description": "Team chat messages."
+    },
+    "/users/{userId}/peer_ratings/{ratingId}": {
+      "schema": { "$ref": "#/entities/PeerRating" },
+      "description": "Submitted anonymous peer ratings."
+    },
+    "/users/{userId}/mentors/{mentorId}": {
+      "schema": { "$ref": "#/entities/MentorProfile" },
+      "description": "Mentor directory and mentorship request records."
+    },
+    "/users/{userId}/join_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/TeamJoinRequest" },
+      "description": "Incoming team joining requests to review on the Explore page."
+    }
+  }
+}

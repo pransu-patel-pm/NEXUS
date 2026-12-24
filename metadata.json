@@ -1,0 +1,6 @@
+{
+  "name": "Nexus",
+  "description": "Verified-skill student portfolio, team formation, and mentorship app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

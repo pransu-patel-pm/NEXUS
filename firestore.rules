@@ -1,0 +1,320 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidStringArray(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 60));
+    }
+
+    function isValidStudentProfile(data, userId) {
+      return data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.college is string && data.college.size() >= 1 && data.college.size() <= 80 &&
+             data.batchYear is string && data.batchYear.size() >= 2 && data.batchYear.size() <= 10 &&
+             data.degree is string && data.degree.size() >= 1 && data.degree.size() <= 80 &&
+             (!('headline' in data) || (data.headline is string && data.headline.size() <= 120)) &&
+             data.level is int && data.level >= 1 && data.level <= 100 &&
+             data.levelTitle is string && data.levelTitle.size() >= 1 && data.levelTitle.size() <= 40 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650 &&
+             data.contributions90d is int && data.contributions90d >= 0 && data.contributions90d <= 10000 &&
+             data.avatarKey is string && data.avatarKey.size() >= 1 && data.avatarKey.size() <= 40 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudentSkill(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+             data.source is string && data.source.size() >= 1 && data.source.size() <= 40 &&
+             data.verified is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPortfolioProject(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.role is string && data.role.size() >= 1 && data.role.size() <= 50 &&
+             data.completedDateLabel is string && data.completedDateLabel.size() >= 1 && data.completedDateLabel.size() <= 30 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidExploreProject(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.category in ['Hackathon', 'Academic', 'Open Source'] &&
+             data.eventLabel is string && data.eventLabel.size() >= 1 && data.eventLabel.size() <= 80 &&
+             data.filledSlots is int && data.filledSlots >= 0 && data.filledSlots <= 20 &&
+             data.totalSlots is int && data.totalSlots >= 1 && data.totalSlots <= 20 &&
+             isValidStringArray(data.openRoles, 10) &&
+             isValidStringArray(data.matchedSkills, 10) &&
+             data.aiPick is bool &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400 &&
+             data.joinStatus in ['OPEN', 'REQUESTED', 'JOINED'] &&
+             (!('requestedRole' in data) || (data.requestedRole is string && data.requestedRole.size() <= 60)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkspaceProject(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.statusLabel is string && data.statusLabel.size() >= 1 && data.statusLabel.size() <= 50 &&
+             data.brief is string && data.brief.size() >= 1 && data.brief.size() <= 600 &&
+             data.filledSlots is int && data.filledSlots >= 1 && data.filledSlots <= 20 &&
+             data.totalSlots is int && data.totalSlots >= 1 && data.totalSlots <= 20 &&
+             data.wrappedUp is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWorkspaceTask(data, userId) {
+      return data.userId == userId &&
+             data.workspaceId is string && data.workspaceId.size() >= 1 && data.workspaceId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.skillTag in ['Kotlin', 'ML', 'UI/UX', 'Backend'] &&
+             data.status in ['TODO', 'IN_PROGRESS', 'DONE'] &&
+             data.assigneeName is string && data.assigneeName.size() >= 1 && data.assigneeName.size() <= 60 &&
+             data.assigneeAvatarKey is string && data.assigneeAvatarKey.size() >= 1 && data.assigneeAvatarKey.size() <= 40 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTeamMessage(data, userId) {
+      return data.userId == userId &&
+             data.workspaceId is string && data.workspaceId.size() >= 1 && data.workspaceId.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+             data.senderAvatarKey is string && data.senderAvatarKey.size() >= 1 && data.senderAvatarKey.size() <= 40 &&
+             data.outgoing is bool &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 1000 &&
+             data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 20 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidPeerRating(data, userId) {
+      return data.userId == userId &&
+             data.workspaceId is string && data.workspaceId.size() >= 1 && data.workspaceId.size() <= 128 &&
+             data.teammateName is string && data.teammateName.size() >= 1 && data.teammateName.size() <= 60 &&
+             data.skillUtilization is int && data.skillUtilization >= 1 && data.skillUtilization <= 5 &&
+             data.teamwork is int && data.teamwork >= 1 && data.teamwork <= 5 &&
+             data.performance is int && data.performance >= 1 && data.performance <= 5 &&
+             data.anonymousConfirmed is bool && data.anonymousConfirmed == true &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidMentorProfile(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.roleAndOrg is string && data.roleAndOrg.size() >= 1 && data.roleAndOrg.size() <= 100 &&
+             data.avatarKey is string && data.avatarKey.size() >= 1 && data.avatarKey.size() <= 40 &&
+             isValidStringArray(data.topics, 10) &&
+             data.verified is bool &&
+             data.requestStatus in ['NONE', 'PENDING', 'ACCEPTED'] &&
+             (!('requestProjectName' in data) || (data.requestProjectName is string && data.requestProjectName.size() <= 80)) &&
+             (!('requestNote' in data) || (data.requestNote is string && data.requestNote.size() <= 300)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTeamJoinRequest(data, userId) {
+      return data.userId == userId &&
+             data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 128 &&
+             data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 80 &&
+             data.applicantName is string && data.applicantName.size() >= 1 && data.applicantName.size() <= 80 &&
+             data.applicantDegree is string && data.applicantDegree.size() >= 1 && data.applicantDegree.size() <= 100 &&
+             data.applicantAvatarKey is string && data.applicantAvatarKey.size() >= 1 && data.applicantAvatarKey.size() <= 40 &&
+             data.requestedRole is string && data.requestedRole.size() >= 1 && data.requestedRole.size() <= 60 &&
+             isValidStringArray(data.matchedSkills, 10) &&
+             (!('pitchNote' in data) || (data.pitchNote is string && data.pitchNote.size() <= 400)) &&
+             data.verified is bool &&
+             data.status in ['PENDING', 'ACCEPTED', 'DECLINED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       isValidStudentProfile(incoming(), userId) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'college', 'batchYear', 'degree', 'level', 'levelTitle', 'streakDays', 'contributions90d', 'avatarKey', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'college', 'batchYear', 'degree', 'headline', 'level', 'levelTitle', 'streakDays', 'contributions90d', 'avatarKey', 'createdAt', 'updatedAt']);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       isValidStudentProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'college', 'batchYear', 'degree', 'headline', 'level', 'levelTitle', 'streakDays', 'contributions90d', 'avatarKey', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /skills/{skillId} {
+        allow get: if isOwner(userId) && isValidId(skillId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(skillId) &&
+                         isValidStudentSkill(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'source', 'verified', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'source', 'verified', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(skillId) &&
+                         isValidStudentSkill(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'source', 'verified', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(skillId);
+      }
+
+      match /portfolio_projects/{portfolioId} {
+        allow get: if isOwner(userId) && isValidId(portfolioId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(portfolioId) &&
+                         isValidPortfolioProject(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'role', 'completedDateLabel', 'summary', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'role', 'completedDateLabel', 'summary', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(portfolioId) &&
+                         isValidPortfolioProject(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'role', 'completedDateLabel', 'summary', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(portfolioId);
+      }
+
+      match /explore_projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(projectId) &&
+                         isValidExploreProject(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'eventLabel', 'filledSlots', 'totalSlots', 'openRoles', 'matchedSkills', 'aiPick', 'summary', 'joinStatus', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'eventLabel', 'filledSlots', 'totalSlots', 'openRoles', 'matchedSkills', 'aiPick', 'summary', 'joinStatus', 'requestedRole', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(projectId) &&
+                         isValidExploreProject(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           (incoming().diff(existing()).affectedKeys().hasOnly(['joinStatus', 'requestedRole', 'filledSlots', 'updatedAt'])) ||
+                           (incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'eventLabel', 'totalSlots', 'openRoles', 'summary', 'updatedAt']))
+                         );
+        allow delete: if isOwner(userId) && isValidId(projectId);
+      }
+
+      match /workspaces/{workspaceId} {
+        allow get: if isOwner(userId) && isValidId(workspaceId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(workspaceId) &&
+                         isValidWorkspaceProject(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'statusLabel', 'brief', 'filledSlots', 'totalSlots', 'wrappedUp', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'statusLabel', 'brief', 'filledSlots', 'totalSlots', 'wrappedUp', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(workspaceId) &&
+                         isValidWorkspaceProject(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           (!existing().wrappedUp && incoming().diff(existing()).affectedKeys().hasOnly(['wrappedUp', 'statusLabel', 'updatedAt'])) ||
+                           (!existing().wrappedUp && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'brief', 'updatedAt']))
+                         );
+        allow delete: if isOwner(userId) && isValidId(workspaceId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taskId) &&
+                         isValidWorkspaceTask(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'workspaceId', 'title', 'skillTag', 'status', 'assigneeName', 'assigneeAvatarKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'workspaceId', 'title', 'skillTag', 'status', 'assigneeName', 'assigneeAvatarKey', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(taskId) &&
+                         isValidWorkspaceTask(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().workspaceId == existing().workspaceId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           (incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                           (incoming().diff(existing()).affectedKeys().hasOnly(['title', 'skillTag', 'status', 'assigneeName', 'assigneeAvatarKey', 'updatedAt']))
+                         );
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /team_messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(messageId) &&
+                         isValidTeamMessage(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'workspaceId', 'senderName', 'senderAvatarKey', 'outgoing', 'body', 'timeLabel', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'workspaceId', 'senderName', 'senderAvatarKey', 'outgoing', 'body', 'timeLabel', 'createdAt']);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /peer_ratings/{ratingId} {
+        allow get: if isOwner(userId) && isValidId(ratingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(ratingId) &&
+                         isValidPeerRating(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'workspaceId', 'teammateName', 'skillUtilization', 'teamwork', 'performance', 'anonymousConfirmed', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'workspaceId', 'teammateName', 'skillUtilization', 'teamwork', 'performance', 'anonymousConfirmed', 'createdAt']);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(ratingId);
+      }
+
+      match /mentors/{mentorId} {
+        allow get: if isOwner(userId) && isValidId(mentorId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(mentorId) &&
+                         isValidMentorProfile(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'roleAndOrg', 'avatarKey', 'topics', 'verified', 'requestStatus', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'roleAndOrg', 'avatarKey', 'topics', 'verified', 'requestStatus', 'requestProjectName', 'requestNote', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(mentorId) &&
+                         isValidMentorProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['requestStatus', 'requestProjectName', 'requestNote', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(mentorId);
+      }
+
+      match /join_requests/{requestId} {
+        allow get: if isOwner(userId) && isValidId(requestId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(requestId) &&
+                         isValidTeamJoinRequest(incoming(), userId) &&
+                         incoming().keys().hasAll(['userId', 'projectId', 'projectTitle', 'applicantName', 'applicantDegree', 'applicantAvatarKey', 'requestedRole', 'matchedSkills', 'verified', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'projectId', 'projectTitle', 'applicantName', 'applicantDegree', 'applicantAvatarKey', 'requestedRole', 'matchedSkills', 'pitchNote', 'verified', 'status', 'createdAt', 'updatedAt']);
+        allow update: if isOwner(userId) && isValidId(requestId) &&
+                         isValidTeamJoinRequest(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(requestId);
+      }
+    }
+  }
+}

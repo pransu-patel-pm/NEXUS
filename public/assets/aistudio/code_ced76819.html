@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore &amp; Team Needed — Nexus</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'heatmap-3': '#10B981',
+        'light-primary': '#283593',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8EAF6',
+        'light-on-primary-container': '#1A237E',
+        'light-secondary': '#F59E0B',
+        'light-on-secondary': '#1A1D2E',
+        'light-secondary-container': '#FEF3C7',
+        'light-on-secondary-container': '#1A1D2E',
+        'light-background': '#FAF8F5',
+        'light-on-background': '#1A1D2E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1D2E',
+        'light-surface-variant': '#EFECE6',
+        'light-on-surface-variant': '#5A607A',
+        'light-success': '#10B981',
+        'light-on-success': '#052E22',
+        'light-success-container': '#D1FAE5',
+        'light-on-success-container': '#064E3B',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-text-primary': '#1A1D2E',
+        'light-text-secondary': '#5A607A',
+        'light-outline': '#DDD8CE',
+        'light-heatmap-0': '#EFECE6',
+        'light-heatmap-1': '#C6F6D5',
+        'light-heatmap-2': '#6EE7B7',
+        'light-heatmap-4': '#047857',
+        'dark-primary': '#7986CB',
+        'dark-on-primary': '#0F1642',
+        'dark-primary-container': '#1E2558',
+        'dark-on-primary-container': '#E8EAF6',
+        'dark-secondary': '#FBBF24',
+        'dark-on-secondary': '#1A1D2E',
+        'dark-secondary-container': '#452B06',
+        'dark-on-secondary-container': '#FEF3C7',
+        'dark-background': '#101322',
+        'dark-on-background': '#F4F3EF',
+        'dark-surface': '#181C30',
+        'dark-on-surface': '#F4F3EF',
+        'dark-surface-variant': '#242942',
+        'dark-on-surface-variant': '#A4ABC4',
+        'dark-success': '#34D399',
+        'dark-on-success': '#052E22',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#D1FAE5',
+        'dark-error': '#F87171',
+        'dark-on-error': '#450A0A',
+        'dark-text-primary': '#F4F3EF',
+        'dark-text-secondary': '#A4ABC4',
+        'dark-outline': '#2E3452',
+        'dark-heatmap-0': '#242942',
+        'dark-heatmap-1': '#064E3B',
+        'dark-heatmap-2': '#047857',
+        'dark-heatmap-4': '#34D399',
+      },
+      borderRadius: {
+        'heatmap': '3px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .bg-nexus-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(40, 53, 147, 0.12) 100%);
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="max-w-[390px] mx-auto min-h-[884px] bg-light-background flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="px-page-margin pt-lg pb-sm flex flex-col gap-card-gap">
+      <!-- Kolam-accented Discovery Header Banner -->
+      <div class="relative overflow-hidden rounded-lg bg-nexus-banner border border-light-outline px-page-margin py-card-gap flex items-center justify-between gap-sm">
+        <div class="relative flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-text-primary">
+            Explore
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">
+            Ready to team up? Find verified student crews.
+          </p>
+        </div>
+        <svg viewBox="0 0 64 64" class="w-12 h-12 shrink-0 opacity-70" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="26" stroke="#283593" stroke-width="1.3" stroke-dasharray="3 3"></circle>
+          <rect x="18" y="18" width="28" height="28" rx="3" transform="rotate(45 32 32)" stroke="#F59E0B" stroke-width="1.5"></rect>
+          <rect x="22" y="22" width="20" height="20" rx="2" stroke="#283593" stroke-width="1.3"></rect>
+          <circle cx="32" cy="32" r="3.5" fill="#10B981"></circle>
+        </svg>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative flex items-center">
+        <span class="material-symbols-rounded text-[20px] text-light-text-secondary absolute left-card-gap pointer-events-none" aria-hidden="true">search</span>
+        <input id="project-search" type="search" placeholder="Search projects, skills, or colleges..." aria-label="Search projects, skills, or colleges" class="w-full pl-10 pr-page-margin py-card-gap rounded-md bg-light-surface border border-light-outline text-light-text-primary placeholder:text-light-text-secondary font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="chips-scroll flex items-center gap-sm overflow-x-auto pb-xs" role="group" aria-label="Project categories">
+        <button type="button" data-filter="Hackathon" aria-pressed="false" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" class="filter-chip shrink-0 inline-flex items-center gap-xs px-card-gap py-sm rounded-md bg-light-surface border border-light-outline text-light-text-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Hackathon</span>
+        </button>
+        <button type="button" data-filter="Academic" aria-pressed="false" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" class="filter-chip shrink-0 inline-flex items-center gap-xs px-card-gap py-sm rounded-md bg-light-surface border border-light-outline text-light-text-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Academic</span>
+        </button>
+        <button type="button" data-filter="Open Source" aria-pressed="false" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" class="filter-chip shrink-0 inline-flex items-center gap-xs px-card-gap py-sm rounded-md bg-light-surface border border-light-outline text-light-text-primary font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Open Source</span>
+        </button>
+        <button type="button" data-filter="AI Picks" aria-pressed="true" data-component-id="chip-action-selected" data-component-type="chip" data-component-variant="filter" class="filter-chip shrink-0 inline-flex items-center gap-xs px-card-gap py-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-rounded text-[16px]" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-md">AI Picks</span>
+        </button>
+      </div>
+
+      <!-- Subtle Geometric Rangoli Dot-Lattice Divider -->
+      <div class="pt-xs flex items-center justify-center" aria-hidden="true">
+        <svg viewBox="0 0 320 12" class="w-full h-3 opacity-55" fill="none">
+          <line x1="0" y1="6" x2="124" y2="6" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="2 4"></line>
+          <circle cx="140" cy="6" r="1.8" fill="#F59E0B"></circle>
+          <circle cx="150" cy="2.5" r="1.3" fill="#283593"></circle>
+          <circle cx="150" cy="9.5" r="1.3" fill="#283593"></circle>
+          <rect x="157.5" y="3.5" width="5" height="5" rx="1" transform="rotate(45 160 6)" stroke="#283593" stroke-width="1.2"></rect>
+          <circle cx="170" cy="2.5" r="1.3" fill="#283593"></circle>
+          <circle cx="170" cy="9.5" r="1.3" fill="#283593"></circle>
+          <circle cx="180" cy="6" r="1.8" fill="#F59E0B"></circle>
+          <line x1="196" y1="6" x2="320" y2="6" stroke="#DDD8CE" stroke-width="1" stroke-dasharray="2 4"></line>
+        </svg>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin pt-xs flex flex-col gap-card-gap">
+      <div id="project-list" class="flex flex-col gap-card-gap">
+        <!-- Project Card 1 -->
+        <article data-category="Hackathon AI Picks" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="project-card rounded-lg bg-light-surface border border-light-outline p-page-margin shadow-sm flex flex-col gap-card-gap">
+          <header class="flex items-start justify-between gap-sm">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-text-primary">SwasthyaSync</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">Hackathon • Smart India Hackathon &#39;26</p>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums shrink-0">
+              2/4 filled
+            </span>
+          </header>
+
+          <div class="flex flex-col gap-sm">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-primary">
+              <span class="font-semibold">Open roles:</span> Android Dev, UI/UX Designer
+            </p>
+            <div class="flex flex-wrap items-center gap-xs">
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-success-container text-light-on-success-container font-label text-label-sm">
+                <span class="material-symbols-rounded text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                Kotlin match
+              </span>
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-success-container text-light-on-success-container font-label text-label-sm">
+                <span class="material-symbols-rounded text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                UI Design match
+              </span>
+            </div>
+          </div>
+
+          <footer>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-card-gap rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-95">
+              <span data-design-text-token="label-lg">Request to Join</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Project Card 2 -->
+        <article data-category="Academic AI Picks" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="project-card rounded-lg bg-light-surface border border-light-outline p-page-margin shadow-sm flex flex-col gap-card-gap">
+          <header class="flex items-start justify-between gap-sm">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-text-primary">AgriSense IoT</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">Academic • CHARUSAT Capstone</p>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums shrink-0">
+              3/4 filled
+            </span>
+          </header>
+
+          <div class="flex flex-col gap-sm">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-primary">
+              <span class="font-semibold">Open roles:</span> ML Engineer
+            </p>
+            <div class="flex flex-wrap items-center gap-xs">
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-success-container text-light-on-success-container font-label text-label-sm">
+                <span class="material-symbols-rounded text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                Python match
+              </span>
+            </div>
+          </div>
+
+          <footer>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-card-gap rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-95">
+              <span data-design-text-token="label-lg">Request to Join</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Project Card 3 -->
+        <article data-category="Open Source AI Picks" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="project-card rounded-lg bg-light-surface border border-light-outline p-page-margin shadow-sm flex flex-col gap-card-gap">
+          <header class="flex items-start justify-between gap-sm">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-text-primary">BhashaBridge</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary">Open Source • Indic NLP Toolkit</p>
+            </div>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm tabular-nums shrink-0">
+              1/4 filled
+            </span>
+          </header>
+
+          <div class="flex flex-col gap-sm">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-primary">
+              <span class="font-semibold">Open roles:</span> Kotlin Multiplatform, Backend Dev
+            </p>
+            <div class="flex flex-wrap items-center gap-xs">
+              <span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-light-success-container text-light-on-success-container font-label text-label-sm">
+                <span class="material-symbols-rounded text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+                Kotlin match
+              </span>
+            </div>
+          </div>
+
+          <footer>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-sm px-lg py-card-gap rounded-md bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:opacity-95">
+              <span data-design-text-token="label-lg">Request to Join</span>
+            </button>
+          </footer>
+        </article>
+      </div>
+
+      <!-- Empty State for zero filter matches -->
+      <section id="empty-state" hidden class="rounded-lg bg-light-surface border border-light-outline p-xl text-center flex flex-col items-center gap-card-gap">
+        <svg viewBox="0 0 80 80" class="w-16 h-16" fill="none" aria-hidden="true">
+          <circle cx="40" cy="40" r="30" stroke="#283593" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.4"></circle>
+          <rect x="24" y="24" width="32" height="32" rx="4" transform="rotate(45 40 40)" stroke="#F59E0B" stroke-width="1.5"></rect>
+          <rect x="28" y="28" width="24" height="24" rx="2" stroke="#283593" stroke-width="1.5"></rect>
+          <circle cx="40" cy="40" r="4" fill="#10B981"></circle>
+        </svg>
+        <div class="flex flex-col gap-xs">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-text-primary">
+            No matching teams found
+          </h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-text-secondary text-pretty">
+            Try clearing a filter or searching another skill to discover open student teams.
+          </p>
+        </div>
+        <button id="clear-filters-btn" type="button" class="px-lg py-sm rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-md">
+          <span data-design-text-token="label-md">Clear Filters</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-light-surface border-t border-light-outline px-sm py-sm z-30">
+      <div class="grid grid-cols-4 gap-xs">
+        <a href="ExploreTeams.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-light-primary">
+          <span class="px-page-margin py-0.5 rounded-full bg-light-primary-container flex items-center justify-center">
+            <span class="material-symbols-rounded text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">explore</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Explore</span>
+        </a>
+        <a href="../project-workspace/ProjectWorkspace.html" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-light-text-secondary hover:text-light-primary transition-colors duration-state-change">
+          <span class="px-page-margin py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">workspaces</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Workspace</span>
+        </a>
+        <a href="../mentors/Mentors.html" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-light-text-secondary hover:text-light-primary transition-colors duration-state-change">
+          <span class="px-page-margin py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">diversity_3</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mentors</span>
+        </a>
+        <a href="../student-profile/StudentProfile.html" class="flex flex-col items-center justify-center gap-xs py-xs rounded-md text-light-text-secondary hover:text-light-primary transition-colors duration-state-change">
+          <span class="px-page-margin py-0.5 rounded-full flex items-center justify-center">
+            <span class="material-symbols-rounded text-[22px]" aria-hidden="true">person</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('project-search');
+      const chips = document.querySelectorAll('.filter-chip');
+      const cards = document.querySelectorAll('.project-card');
+      const emptyState = document.getElementById('empty-state');
+      const clearBtn = document.getElementById('clear-filters-btn');
+      let activeFilter = 'AI Picks';
+
+      function updateView() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+        cards.forEach(card => {
+          const cats = card.getAttribute('data-category') || '';
+          const text = card.textContent.toLowerCase();
+          const matchCat = !activeFilter || cats.includes(activeFilter);
+          const matchQuery = !q || text.includes(q);
+          const show = matchCat && matchQuery;
+          card.hidden = !show;
+          if (show) visibleCount++;
+        });
+        emptyState.hidden = visibleCount > 0;
+      }
+
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const val = chip.getAttribute('data-filter');
+          activeFilter = activeFilter === val ? '' : val;
+          chips.forEach(c => {
+            const isSelected = c.getAttribute('data-filter') === activeFilter;
+            c.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            c.className = isSelected
+              ? 'filter-chip shrink-0 inline-flex items-center gap-xs px-card-gap py-sm rounded-md bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change'
+              : 'filter-chip shrink-0 inline-flex items-center gap-xs px-card-gap py-sm rounded-md bg-light-surface border border-light-outline text-light-text-primary font-label text-label-md transition-colors duration-state-change';
+          });
+          updateView();
+        });
+      });
+
+      searchInput.addEventListener('input', updateView);
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        activeFilter = '';
+        chips.forEach(c => {
+          c.setAttribute('aria-pressed', 'false');
+          c.className = 'filter-chip shrink-0 inline-flex items-center gap-xs px-card-gap py-sm rounded-md bg-light-surface border border-light-outline text-light-text-primary font-label text-label-md transition-colors duration-state-change';
+        });
+        updateView();
+      });
+    })();
+  </script>
+
+
+</body></html>
